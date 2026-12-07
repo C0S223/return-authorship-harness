@@ -44,10 +44,9 @@ Ask: "Any questions, or shall I show you how building works?"
 
 Explain: the agent works on a branch, never on the main branch. When the work is ready it
 runs the tests and asks them. On their yes it pushes the branch and opens a **draft** pull
-request: a proposed change, not yet merged. They read it and they merge it. The agent asks
-before it edits the contract, the settings or the GitHub workflow files, and a pull request
-that changes one says so in the first line of its description (`CLAUDE.md`, Ask first and
-Git).
+request: a proposed change, not yet merged. They read it and they merge it. The contract, the settings and the GitHub workflow files
+are theirs to change: the settings stop the agent from writing them. A pull request that
+changes one says so in the first line of its description (`CLAUDE.md`, Git).
 
 Ask: "Shall I say what the check on a pull request means?"
 
@@ -65,8 +64,8 @@ Ask: "Shall I tell you about the reviewers you can ask for?"
 Explain: their own read of the pull request is the review. When they want an independent
 check they can ask for a reviewer agent: `senior-engineer` reads code and runs the tests,
 `adversarial-reviewer` reads documents. Each writes its review as a file under `grills/`.
-A reviewer never reviews its own work. The agent is told to ask before it starts one; no
-setting makes it.
+A reviewer never reviews its own work. One starts when they ask for it; no setting stops
+the agent from starting one on its own.
 
 Ask: "Ready to pick the first thing to work on?"
 

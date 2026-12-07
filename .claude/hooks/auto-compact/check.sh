@@ -189,7 +189,11 @@ if [ "$EVERY" -gt 1 ] && [ -s "$STATE_FILE" ]; then
               # file stays unwritable. As a condition it is exempt, so a failed
               # write falls through to the real work instead. Only a tick that
               # actually landed is allowed to buy a skip.
-              if { printf '%s' "${RAW0/"$OLD"/"${BASH_REMATCH[1]}$1 $(( N0 + 1 )) $T0\""}" \
+              # Split around the match rather than ${RAW0/"$OLD"/...}: bash 3.2
+              # (macOS /bin/bash) keeps quotes inside a substitution's
+              # replacement literally and would write broken JSON.
+              NEW="${BASH_REMATCH[1]}$1 $(( N0 + 1 )) $T0\""
+              if { printf '%s%s%s' "${RAW0%%"$OLD"*}" "$NEW" "${RAW0#*"$OLD"}" \
                    > "$STATE_FILE"; } 2>/dev/null; then
                 exit 0
               fi
@@ -293,7 +297,8 @@ case "$SESSION" in
     if [ -s "$STATE_FILE" ]; then
       RAW0="$(<"$STATE_FILE")"
       if [[ "$RAW0" =~ \"@ac-tick\"[[:space:]]*:[[:space:]]*\"[^\"]*\" ]]; then
-        { printf '%s' "${RAW0/"${BASH_REMATCH[0]}"/"$TICK"}" > "$STATE_FILE"; } 2>/dev/null || true
+        M="${BASH_REMATCH[0]}"  # split, not ${/}: see the bash 3.2 note above
+        { printf '%s%s%s' "${RAW0%%"$M"*}" "$TICK" "${RAW0#*"$M"}" > "$STATE_FILE"; } 2>/dev/null || true
       else
         # Insertion, not parsing: valid JSON in gives valid JSON out. Anything
         # that is not an object is left alone for jq to reject below.

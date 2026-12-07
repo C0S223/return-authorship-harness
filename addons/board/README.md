@@ -51,15 +51,19 @@ gets past every grant here. The key from step 3 opens the board. Keep both in yo
 password manager. Never put either in a file in this repository or in a chat with an
 agent. Steps 2, 3 and 5 use them, so you run those yourself, in your own terminal.
 
-Step 4 is the one an agent can run for you; it writes to your Supabase project, so the
-agent asks first. Step 5 changes only Claude Code's settings on your machine.
+Run step 4 yourself as well: it deploys to Supabase, which the kit's sandbox does not
+let the agent's shell reach. Step 5 changes only Claude Code's settings on your machine.
 
 1. **A Supabase project.** Use one you have or create a free one at supabase.com. If
    you set up OB1, you can use that project.
 2. **The tables.** Either paste each file in `supabase/migrations/` into the project's
    SQL Editor, in filename order, and run it, then paste and run
    `tests/check_privileges.sql` last; or copy the connection string from the project's
-   **Connect** button and run this from the top folder of this repository.
+   **Connect** button and run this from the top folder of this repository. Take the
+   **Session pooler** string: the direct one needs IPv6, which many home networks lack.
+   It contains `[YOUR-PASSWORD]`: replace that, brackets included, with the database
+   password you chose when creating the project. If you no longer have it, reset it under
+   **Project Settings**, **Database**.
 
    Run the first line on its own and paste the connection string at its prompt (it is
    not shown or saved). Then run the rest:
@@ -81,16 +85,18 @@ agent asks first. Step 5 changes only Claude Code's settings on your machine.
    are not in the top folder of this repository. Nothing was written: `cd` there and run
    both blocks again, starting with the `read` line.
 
-   If a file fails, the loop stops there and the check does not run. What ran before the failure stays in the
-   database, so the files cannot simply be run again from the start. Read the error and
+   If `psql` cannot connect, nothing ran: fix the string and run both blocks again. If a
+   file fails, the loop stops there and the check does not run. What ran before the
+   failure stays in the database, so the files cannot simply be run again from the start. Read the error and
    fix the cause; on a new project that holds nothing else of yours, the simplest
    restart is a fresh project. The check must finish without an error; from `psql` it
-   prints `privileges ok`. An error that starts `privilege leak` names what leaks: stop
+   prints `privileges ok` (the SQL Editor shows only that no error came back). An error that starts `privilege leak` names what leaks: stop
    and fix that before going on.
 
 3. **The key.** Run this yourself, in your own terminal, not through the agent, so the
    key never enters the chat. It makes a long random key, prints it once and stores it
-   as a function secret:
+   as a function secret. Your project ref is the code in the project's dashboard address,
+   after `/project/`; it is also the first part of its API URL:
 
    ```sh
    cd addons/board
@@ -101,8 +107,8 @@ agent asks first. Step 5 changes only Claude Code's settings on your machine.
    ```
 
    Copy the printed key into your password manager. It never goes in git.
-   Optionally set `BOARD_CLAIM_PREFIX` (for example `acme/app#`) to limit the claims
-   `board_overview` shows.
+   Optionally limit the claims `board_overview` shows to one prefix:
+   `supabase secrets set BOARD_CLAIM_PREFIX='acme/app#'`.
 4. **The server.** From `addons/board`:
 
    ```sh
@@ -112,7 +118,7 @@ agent asks first. Step 5 changes only Claude Code's settings on your machine.
    `--no-verify-jwt` is needed because the key, not a Supabase sign-in, opens it. The
    server refuses every request until `BOARD_MCP_KEY` is set to 32 characters or more.
 5. **Connect Claude Code.** Run this yourself too, from the top folder of the project
-   you will use the board in; add `--scope user` after `add` to have it in every
+   you will use the board in (step 3 left you in `addons/board`: `cd` back first); add `--scope user` after `add` to have it in every
    project. Run the first line on its own and paste the key from step 3 at its prompt,
    so the key is not shown and stays out of your shell history. Then run the rest:
 

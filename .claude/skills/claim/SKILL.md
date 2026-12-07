@@ -75,9 +75,11 @@ holds the claim; its delegates never call the tools.
    `NOT YOURS`, stop work on that item at once. Commit nothing more for it, push nothing for
    it, post nothing. Report who holds it. Unpushed work on a branch is still the operator's call: put it to them naming the
    lost lease, and they decide whether it is pushed.
-7. **Finish:** close the item with `board_close` (`item_id`, `note`; `outcome` `cancelled` for a decline,
-   since it defaults to `done`). In the same step, call `release_item(key, holder, done=true)`
-   and expect `MARKED DONE`. Closing an item you do not hold (an operator decline, say):
+7. **Finish:** closing an item is the human's call (`CLAUDE.md`, Memory). When they say to
+   close it, close it with `board_close` (`item_id`, `note`; `outcome` `cancelled` for a
+   decline, since it defaults to `done`). In the same step, call
+   `release_item(key, holder, done=true)` and expect `MARKED DONE`. Work done but no word to
+   close yet: release without `done` (below) and tell them it is ready to close. Closing an item you do not hold (an operator decline, say):
    `claim_item` it first, then release with `done=true`; on `HELD BY`, report the holder.
    Stopping without finishing: `release_item(key, holder)`, expect `RELEASED`, and write the
    board note `released: <holder>, <why>`. Any other answer: report it.

@@ -8,8 +8,10 @@ What protects the person here is Codex's own sandbox and approval prompts. This 
 no Codex hooks and has not probed Codex: say so, and do not call the setup protected
 because the configuration parses.
 
-1. Run `codex --version`, `git --version` and `python3 --version` (or `python --version`).
-   Missing tools: **STOP**, say what is missing and let the person install it.
+1. Run `codex --version`, `git --version`, `python3 --version` (or `python --version`) and
+   `jq --version`. Python must be 3.11 or newer. Missing tools: **STOP**, say what is
+   missing and let the person install it. `jq` is optional: without it the context-size
+   reminder's tests are skipped.
 2. **STOP:** the person checks that this copy is in their own account and is private. Do
    not alter remotes, GitHub settings or credentials.
 3. **STOP:** have the person read `AGENTS.md` and `.codex/config.toml` before trusting the

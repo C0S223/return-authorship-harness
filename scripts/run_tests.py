@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 """Run every test suite in the tree. One command, discovery-based, stdlib only.
 
 Usage (PS 5.1 friendly):  python scripts\run_tests.py
@@ -43,6 +43,14 @@ import subprocess
 import sys
 import tempfile
 import time
+
+if sys.version_info < (3, 11):
+    # A stock Mac's python3 is 3.9: without this the run ends in one confusing
+    # ModuleNotFoundError (tomllib) instead of saying the Python is too old.
+    sys.exit("This kit needs Python 3.11 or newer; this is %d.%d (%s). "
+             "Install a newer Python (python.org, or brew install python@3.13 "
+             "on a Mac), restart Claude Code, and run this again."
+             % (sys.version_info[0], sys.version_info[1], sys.executable))
 
 if os.name == "nt":
     import ctypes
