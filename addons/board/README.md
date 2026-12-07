@@ -9,8 +9,8 @@ Nothing in this kit needs it. `SETUP.md` step 6 offers it.
   events are never deleted. Notes are dated one-line entries, at most 300 characters
   each.
 - **Claims.** A 24-hour lease on one board item, so two sessions do not work the same
-  item. `claim_item` answers CLAIMED, HELD BY, DONE or COLLISION, or an error when the
-  state is unknown. A released claim is deleted; one released as done is kept.
+  item. `claim_item` answers CLAIMED, HELD BY, DONE or COLLISION; CLAIM REFUSED for a
+  bad argument, when nothing was written; or an error when the state is unknown. A released claim is deleted; one released as done is kept.
 - **Seats.** Named positions (say `reviewer`) that sessions occupy one after another,
   with a mailbox addressed to the seat. Nothing wakes a session: it reads its inbox
   when it calls `seat_inbox`.
@@ -77,6 +77,10 @@ agent asks first. Step 5 changes only Claude Code's settings on your machine.
    unset DATABASE_URL
    ```
 
+   If `psql` says `No such file or directory` (bash) or `no matches found` (zsh), you
+   are not in the top folder of this repository. Nothing was written: `cd` there and run
+   both blocks again, starting with the `read` line.
+
    If a file fails, the loop stops there and the check does not run. What ran before the failure stays in the
    database, so the files cannot simply be run again from the start. Read the error and
    fix the cause; on a new project that holds nothing else of yours, the simplest
@@ -133,7 +137,8 @@ agent asks first. Step 5 changes only Claude Code's settings on your machine.
   note, close, file, claim, release, the seat verbs and `board_overview` were called as
   `service_role`, and `tests/check_privileges.sql` passed.
 - The server was checked with the TypeScript compiler for syntax and local names only.
-  Its claim error mapping was also run under Node on the errors PostgreSQL returns.
+  Its claim error mapping is tested by `tests/test_board_claim_errors.py`, which runs
+  the handler under Node (22.6 or later) on the errors PostgreSQL returns.
   It has not been run under Deno or deployed from this copy, so steps 3 to 5 are
   untested here. If one fails, the error is the place to start.
 
