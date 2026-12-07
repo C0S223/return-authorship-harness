@@ -36,10 +36,10 @@ Nothing in this kit needs it. `SETUP.md` step 6 offers it.
 |---|---|
 | `supabase/migrations/*.sql` | The tables and functions, applied in filename order |
 | `supabase/functions/board-mcp/` | An MCP server, run as a Supabase Edge Function |
-| `tests/check_privileges.sql` | A check, run after the migrations, that `anon` and `authenticated` reach nothing |
+| `tests/check_privileges.sql` | A check, run after the migrations, that `anon`, `authenticated` and `PUBLIC` reach nothing |
 
-The tables are private: `anon` and `authenticated` get nothing, and only `service_role`
-(the edge function's key) can call the functions.
+The tables are private: `anon`, `authenticated` and `PUBLIC` get nothing, and only
+`service_role` (the edge function's key) can call the functions.
 
 ## Install
 
@@ -51,28 +51,38 @@ gets past every grant here. The key from step 3 opens the board. Keep both in yo
 password manager. Never put either in a file in this repository or in a chat with an
 agent. Steps 2, 3 and 5 use them, so you run those yourself, in your own terminal.
 
-Steps 2 to 4 write to your Supabase project, so an agent helping you asks before each
-one. Step 5 changes only Claude Code's settings on your machine.
+Step 4 is the one an agent can run for you; it writes to your Supabase project, so the
+agent asks first. Step 5 changes only Claude Code's settings on your machine.
 
 1. **A Supabase project.** Use one you have or create a free one at supabase.com. If
    you set up OB1, you can use that project.
 2. **The tables.** Either paste each file in `supabase/migrations/` into the project's
-   SQL Editor, in filename order, and run it; or copy the connection string from the
-   project's **Connect** button and run this from the top folder of this repository:
+   SQL Editor, in filename order, and run it, then paste and run
+   `tests/check_privileges.sql` last; or copy the connection string from the project's
+   **Connect** button and run this from the top folder of this repository.
+
+   Run the first line on its own and paste the connection string at its prompt (it is
+   not shown or saved). Then run the rest:
 
    ```sh
-   read -rs DATABASE_URL   # paste the connection string; it is not shown or saved
+   printf 'Connection string: '; read -rs DATABASE_URL; echo
+   ```
+
+   ```sh
+   ok=1
    for f in addons/board/supabase/migrations/*.sql; do
-     psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f" || break
+     psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f" || { ok=0; break; }
    done
-   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f addons/board/tests/check_privileges.sql
+   [ "$ok" = 1 ] && psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f addons/board/tests/check_privileges.sql
    unset DATABASE_URL
    ```
 
-   If a file fails, the loop stops there. What ran before the failure stays in the
+   If a file fails, the loop stops there and the check does not run. What ran before the failure stays in the
    database, so the files cannot simply be run again from the start. Read the error and
    fix the cause; on a new project that holds nothing else of yours, the simplest
-   restart is a fresh project. The last command must print `privileges ok`.
+   restart is a fresh project. The check must finish without an error; from `psql` it
+   prints `privileges ok`. An error that starts `privilege leak` names what leaks: stop
+   and fix that before going on.
 
 3. **The key.** Run this yourself, in your own terminal, not through the agent, so the
    key never enters the chat. It makes a long random key, prints it once and stores it
@@ -83,6 +93,7 @@ one. Step 5 changes only Claude Code's settings on your machine.
    supabase link --project-ref <your-project-ref>
    KEY="$(openssl rand -hex 32)"; echo "$KEY"
    supabase secrets set BOARD_MCP_KEY="$KEY"
+   unset KEY
    ```
 
    Copy the printed key into your password manager. It never goes in git.
@@ -96,11 +107,16 @@ one. Step 5 changes only Claude Code's settings on your machine.
 
    `--no-verify-jwt` is needed because the key, not a Supabase sign-in, opens it. The
    server refuses every request until `BOARD_MCP_KEY` is set to 32 characters or more.
-5. **Connect Claude Code.** Run this yourself too. It asks for the key from step 3
-   without showing it, so the key stays out of your shell history:
+5. **Connect Claude Code.** Run this yourself too, from the top folder of the project
+   you will use the board in; add `--scope user` after `add` to have it in every
+   project. Run the first line on its own and paste the key from step 3 at its prompt,
+   so the key is not shown and stays out of your shell history. Then run the rest:
 
    ```sh
-   read -rs KEY   # paste the key
+   printf 'Board key: '; read -rs KEY; echo
+   ```
+
+   ```sh
    claude mcp add --transport http board \
      https://<your-project-ref>.supabase.co/functions/v1/board-mcp \
      --header "Authorization: Bearer $KEY"
@@ -117,11 +133,12 @@ one. Step 5 changes only Claude Code's settings on your machine.
   note, close, file, claim, release, the seat verbs and `board_overview` were called as
   `service_role`, and `tests/check_privileges.sql` passed.
 - The server was checked with the TypeScript compiler for syntax and local names only.
+  Its claim error mapping was also run under Node on the errors PostgreSQL returns.
   It has not been run under Deno or deployed from this copy, so steps 3 to 5 are
   untested here. If one fails, the error is the place to start.
 
 ## License
 
-MIT, as the rest of this kit. The add-on was written for this kit by its copyright
-holder (see `LICENSE`), from a task system they built for their own agent sessions. It
-is not derived from OB1 and does not need it.
+MIT, as the rest of this kit. It was written by this kit's copyright holder (see
+`LICENSE`), from a task system they built for their own agent sessions. It is not
+derived from OB1 and does not need OB1 to run.
