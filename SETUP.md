@@ -145,10 +145,34 @@ included, can merge once `gate` is green, and the pull request can change the te
 judged by. Merging is theirs by the contract, and nothing but the contract holds the agent
 to that.
 
-## 6. The board connector (optional)
+## 6. A board and a notes store (optional)
 
-Some workflows here can read and update a task board through a connector. Nothing needs
-one. Tell them this, and that they can add a connector later if they want one.
+Nothing in this kit needs either. Tell them, in plain words, what each is, and ask
+whether they want one now, later or never:
+
+- **A notes store** keeps decisions and context between sessions. This kit does not
+  include one. [OB1](https://github.com/NateBJones-Projects/OB1) ("Open Brain"), by Nate
+  B. Jones, is one they can set up in their own Supabase project by following his guide.
+  It is his work under his own license, not this kit's: say so, and point them to
+  `addons/board/NOTICE.md`.
+- **A board** tracks tasks in three lanes (agent, assisted, human), with claims so two
+  sessions do not take the same task, and seats so standing sessions can leave each
+  other messages. `addons/board/` is this kit's own, MIT-licensed, and runs in their own
+  Supabase project, beside OB1 or without it.
+
+If they want neither, or want to decide later, go to step 7.
+
+If they want the notes store, **STOP**, and in your last message give them the link to
+OB1's guide and say that it walks them through it. Help with any step they ask about.
+Wait for them to say they are done or to skip it.
+
+If they want the board, follow `addons/board/README.md`, Install, one numbered step at a
+time. Ask before each step that writes to Supabase, as `CLAUDE.md` says. Creating the
+Supabase project, and steps 3 and 5, which carry the key, are theirs to do in their own
+terminal: **STOP** for each. Never put the key in a file in this repository or ask for it
+in the chat; if it appears in the chat, tell them to make a new one. When `claude mcp add` is done, ask them
+to restart Claude Code, then call `board_list_items` and show them the reply, which on a
+new board is `0 row(s)` and `[end of rows]`.
 
 ## 7. Done
 
