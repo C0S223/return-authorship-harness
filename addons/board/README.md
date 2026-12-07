@@ -62,7 +62,9 @@ let the agent's shell reach. Step 5 changes only Claude Code's settings on your 
    **Connect** button and run this from the top folder of this repository. Take the
    **Session pooler** string: the direct one needs IPv6, which many home networks lack.
    It contains `[YOUR-PASSWORD]`: replace that, brackets included, with the database
-   password you chose when creating the project. If you no longer have it, reset it under
+   password you chose when creating the project. A password with characters such as
+   `@`, `#` or `/` must be percent-encoded in the string; one made of letters and digits
+   avoids that. If you no longer have it, reset it under
    **Project Settings**, **Database**.
 
    Run the first line on its own and paste the connection string at its prompt (it is

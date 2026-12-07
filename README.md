@@ -8,15 +8,17 @@ Codex already have, and a probe that shows what those protections do on your mac
 
 - Claude Code or Codex.
 - Git and Bash, and a GitHub account.
-- Python 3.11 or newer, named `python3` or `python`, for the probe and the tests.
+- Python 3.11 or newer, named `python3`, `python` or `python3.11`, for the probe and the
+  tests.
 - On Linux or WSL2: `bubblewrap` and `socat`, for the sandbox.
 - `jq`, for the context-size reminder (`.claude/hooks/auto-compact/`). Without it the
   reminder stays silent and its tests are skipped.
 
 ## Get started
 
-**On Windows**, use WSL2, not Windows itself: these settings make Claude Code refuse to
-start there. In Ubuntu under WSL2, run `sudo apt install bubblewrap socat jq` first, and
+**On Windows**, use WSL2, not Windows itself: these settings ask Claude Code to refuse to
+start there (see the table below). In Ubuntu under WSL2, run `sudo apt update && sudo apt
+install bubblewrap socat jq` first, and
 clone into your Linux home folder (`~`), not under `/mnt/c`. **On a Mac**, check
 `python3 --version`: a stock Mac has 3.9, and this kit needs 3.11 or newer (python.org,
 or `brew install python@3.13 jq`).

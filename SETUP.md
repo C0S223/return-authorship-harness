@@ -25,9 +25,10 @@ Run `python3 --version`, then `python --version`, then `git --version`, then
   wherever a step says `python3`. A stock Mac has 3.9, or opens a dialog offering to
   install the developer tools, which also bring 3.9: point them to python.org's macOS
   installer, or `brew install python@3.13` if they use Homebrew. Ubuntu 22.04 has 3.10:
-  `sudo apt install python3.11`, or Ubuntu 24.04.
+  `sudo apt install python3.11`, which is then named `python3.11`; run `python3.11
+  --version` and use that name wherever a step says `python3`. Ubuntu 24.04 has 3.12.
 - **`jq`** runs the context-size reminder, and its tests are skipped without it. Missing:
-  `brew install jq` on a Mac, `sudo apt install jq` on Linux or WSL2. It is optional; say
+  `brew install jq` on a Mac, `sudo apt update && sudo apt install jq` on Linux or WSL2. It is optional; say
   that the reminder stays silent without it.
 - **`bubblewrap` and `socat`** are what Claude Code's sandbox is built on, on Linux and
   WSL2. With this kit's settings Claude Code is asked to refuse to start without them. If
@@ -184,14 +185,14 @@ If they want the board, first check its tools: run `supabase --version`, `psql
 --version`, `openssl version` and `claude --version` (step 5 uses the `claude` command,
 which the desktop app alone may not provide). If one is missing, say which, and stop until
 they have it; installing one asks first, as `CLAUDE.md` says. On a Mac, `brew install
-supabase/tap/supabase` and `brew install postgresql@17` give the first two (Homebrew's
-`libpq` does not put `psql` on the PATH). `psql` can be skipped if they will paste the SQL
+supabase/tap/supabase` and `brew install libpq` give the first two; Homebrew does not put
+`libpq`'s `psql` on the PATH, so they also run `brew link --force libpq`. `psql` can be skipped if they will paste the SQL
 into Supabase's SQL Editor. Then follow `addons/board/README.md`, Install,
 one numbered step at a time. Ask before each step that writes to Supabase, as `CLAUDE.md`
 says. Creating the Supabase project, `supabase login`, and steps 2 to 5 are theirs to do in
-their own terminal: **STOP** for each. Steps 2, 3 and 5 use the database connection string
-or the board key. Step 4 deploys to Supabase, which this kit's sandbox does not let your
-shell reach. Both are secrets. Never put either in a file in this repository or
+their own terminal: **STOP** for each. Step 4 deploys to Supabase, which this kit's sandbox
+does not let your shell reach. Steps 2, 3 and 5 use the database connection string or the
+board key, and both are secrets. Never put either in a file in this repository or
 ask for one in the chat; if one appears in the chat, tell them to change it (a new
 database password, or a new key). When `claude mcp add` is done, ask them
 to restart Claude Code and then to type "Continue SETUP.md at step 6: check the board".
@@ -202,8 +203,8 @@ When they do, call `board_list_items` and show them the reply, which on a new bo
 
 Summarize in a few lines what is now on, what is not, and anything left for them, using
 the probe's rows and the README's safety section. Then suggest they read `CLAUDE.md` and
-adjust it to their work. It is a safety file, so the agent cannot edit it: they change it
-themselves, by pull request, and run `cp CLAUDE.md AGENTS.md` so `AGENTS.md` stays an exact
+adjust it to their work. It is a safety file: where the settings' deny rules hold, the
+agent cannot edit it even with their yes, so they change it themselves, by pull request, and run `cp CLAUDE.md AGENTS.md` so `AGENTS.md` stays an exact
 copy.
 
 Last, offer the short tour: saying **onboard me** starts it, and when they say it, follow

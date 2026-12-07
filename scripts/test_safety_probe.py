@@ -258,10 +258,13 @@ class Redirect(unittest.TestCase):
             def log_message(self, *args):
                 pass
 
+        server = None
         try:
             server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
             socket.create_connection(server.server_address, timeout=2).close()
         except OSError as e:
+            if server is not None:
+                server.server_close()
             # A sandbox with networking off (Codex's default) may have no
             # loopback at all: that is the sandbox, not a probe defect.
             self.skipTest("no loopback to serve the redirect fixture: %s" % e)
