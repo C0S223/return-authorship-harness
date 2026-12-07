@@ -22,12 +22,13 @@ create table public.claims (
 );
 
 alter table public.claims enable row level security;
-revoke all on table public.claims from anon, authenticated;
+revoke all on table public.claims from public, anon, authenticated, service_role;
 grant select, insert, update, delete on table public.claims to service_role;
 
 create or replace function public.claim_item(p_key text, p_title text, p_holder text, p_scope text, p_ttl_min integer default 1440)
  returns claims
  language plpgsql
+ set search_path = public, pg_temp
 as $function$
 declare r claims;
 begin
@@ -54,6 +55,7 @@ create or replace function public.list_claims(p_prefix text default ''::text, p_
  returns table(key text, title text, holder text, scope text, state text, prev_holder text, claimed_at timestamp with time zone, last_seen timestamp with time zone, expires_at timestamp with time zone, expired boolean)
  language sql
  stable
+ set search_path = public, pg_temp
 as $function$
   select c.key, c.title, c.holder, c.scope, c.state, c.prev_holder,
          c.claimed_at, c.last_seen, c.expires_at,
@@ -67,6 +69,7 @@ $function$;
 create or replace function public.release_item(p_key text, p_holder text, p_done boolean default false)
  returns text
  language plpgsql
+ set search_path = public, pg_temp
 as $function$
 declare r claims;
 begin

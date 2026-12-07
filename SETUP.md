@@ -163,14 +163,19 @@ whether they want one now, later or never:
 If they want neither, or want to decide later, go to step 7.
 
 If they want the notes store, **STOP**, and in your last message give them the link to
-OB1's guide and say that it walks them through it. Help with any step they ask about.
+the OB1 repository and say that its setup instructions are there. Help with any step they ask about.
 Wait for them to say they are done or to skip it.
 
-If they want the board, follow `addons/board/README.md`, Install, one numbered step at a
-time. Ask before each step that writes to Supabase, as `CLAUDE.md` says. Creating the
-Supabase project, and steps 3 and 5, which carry the key, are theirs to do in their own
-terminal: **STOP** for each. Never put the key in a file in this repository or ask for it
-in the chat; if it appears in the chat, tell them to make a new one. When `claude mcp add` is done, ask them
+If they want the board, first check its tools: run `supabase --version`, `psql
+--version` and `openssl version`. If one is missing, say which, and stop until they have
+it; installing one asks first, as `CLAUDE.md` says. (`psql` can be skipped if they will
+paste the SQL into Supabase's SQL Editor.) Then follow `addons/board/README.md`, Install,
+one numbered step at a time. Ask before each step that writes to Supabase, as `CLAUDE.md`
+says. Creating the Supabase project, `supabase login`, and steps 2, 3 and 5, which use
+the database connection string or the board key, are theirs to do in their own terminal:
+**STOP** for each. Both are secrets. Never put either in a file in this repository or
+ask for one in the chat; if one appears in the chat, tell them to change it (a new
+database password, or a new key). When `claude mcp add` is done, ask them
 to restart Claude Code, then call `board_list_items` and show them the reply, which on a
 new board is `0 row(s)` and `[end of rows]`.
 

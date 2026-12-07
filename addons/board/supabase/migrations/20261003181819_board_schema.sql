@@ -52,7 +52,7 @@ CREATE INDEX notifications_pending ON board.notifications(state, id);
 CREATE INDEX morning_pending ON board.morning_queue(state, id);
 CREATE INDEX events_item ON board.events(item_id, id);
 
-CREATE FUNCTION board.immutable_row() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE FUNCTION board.immutable_row() RETURNS trigger LANGUAGE plpgsql SET search_path = '' AS $$
 BEGIN
     RAISE EXCEPTION '% is immutable', TG_TABLE_NAME;
 END $$;

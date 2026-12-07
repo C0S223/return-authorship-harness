@@ -78,7 +78,7 @@ BEGIN
     END IF;
     SELECT * INTO m FROM board.api_merge_note(v_id, v_existing, v_text);
     IF m.refusal IS NOT NULL THEN RETURN jsonb_build_object('refused', m.refusal); END IF;
-    -- Keep room for one board_close note (6672). api_merge_note's 8192 total still
+    -- Keep room for one board_close note (see the header). api_merge_note's 8192 total still
     -- stands behind this for the close path.
     v_room := board.api_notes_room();
     v_len := length(m.merged);

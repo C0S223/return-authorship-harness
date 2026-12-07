@@ -55,8 +55,9 @@ create index seat_messages_unread_idx on public.seat_messages (to_seat, id) wher
 
 alter table public.seats enable row level security;
 alter table public.seat_messages enable row level security;
-revoke all on table public.seats from public, anon, authenticated;
-revoke all on table public.seat_messages from public, anon, authenticated;
+revoke all on table public.seats from public, anon, authenticated, service_role;
+revoke all on table public.seat_messages from public, anon, authenticated, service_role;
+revoke all on sequence public.seat_messages_id_seq from public, anon, authenticated, service_role;
 grant select, insert, update on table public.seats to service_role;
 grant select, insert, update on table public.seat_messages to service_role;
 
