@@ -9,7 +9,9 @@ no Codex hooks and has not probed Codex: say so, and do not call the setup prote
 because the configuration parses.
 
 1. Run `codex --version`, `git --version`, `python3 --version` (or `python --version`) and
-   `jq --version`. Python must be 3.11 or newer. Missing tools: **STOP**, say what is
+   `jq --version`. Python must be 3.11 or newer. Ubuntu 22.04 has 3.10: after
+   `sudo apt update && sudo apt install python3.11` it is named `python3.11`, so use that
+   name wherever a step says `python3`. Missing tools: **STOP**, say what is
    missing and let the person install it. `jq` is optional: without it the context-size
    reminder's tests are skipped.
 2. **STOP:** the person checks that this copy is in their own account and is private. Do

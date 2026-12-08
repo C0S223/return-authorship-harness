@@ -25,7 +25,7 @@ Run `python3 --version`, then `python --version`, then `git --version`, then
   wherever a step says `python3`. A stock Mac has 3.9, or opens a dialog offering to
   install the developer tools, which also bring 3.9: point them to python.org's macOS
   installer, or `brew install python@3.13` if they use Homebrew. Ubuntu 22.04 has 3.10:
-  `sudo apt install python3.11`, which is then named `python3.11`; run `python3.11
+  `sudo apt update && sudo apt install python3.11`, which is then named `python3.11`; run `python3.11
   --version` and use that name wherever a step says `python3`. Ubuntu 24.04 has 3.12.
 - **`jq`** runs the context-size reminder, and its tests are skipped without it. Missing:
   `brew install jq` on a Mac, `sudo apt update && sudo apt install jq` on Linux or WSL2. It is optional; say
