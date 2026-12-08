@@ -21,14 +21,17 @@ because the configuration parses.
    start again at step 1. Do not alter remotes, GitHub settings or credentials.
 3. **STOP:** have the person read `AGENTS.md` and `.codex/config.toml` before trusting the
    project. The config asks for `approval_policy = "on-request"`,
-   `sandbox_mode = "workspace-write"` and no network. Settings with a higher priority, or
-   command-line flags, can override a project's defaults.
+   `sandbox_mode = "workspace-write"` and `network_access = false`. That last one keeps
+   commands run inside the sandbox off the network. It does not cover Codex's web search,
+   MCP servers or connectors, nor a command the person approves to run outside the
+   sandbox. Settings with a higher priority, or command-line flags, can override a
+   project's defaults.
 4. After they trust the project and restart the client, check the effective settings with
    them: CLI `/status`, or the app's permission controls, should show the same three
    values. If they differ, **STOP** and say which one.
-5. Run `python3 scripts/run_tests.py` and report every failure and skip. Codex's sandbox
-   turns the network off: if a test fails for that reason, say so. Do not open the
-   network to make it pass.
+5. Run `python3 scripts/run_tests.py` and report every failure and skip. The config keeps
+   sandboxed commands off the network: if a test fails for that reason, say so. Do not
+   open the network to make it pass.
 6. For the GitHub ruleset on the main branch, follow `SETUP.md` step 5 with the person.
 
 Finish with what was actually observed: the effective sandbox mode, approval policy and
