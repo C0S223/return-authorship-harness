@@ -4,6 +4,9 @@ A starter kit that keeps you in charge of an AI coding agent. It is a short writ
 contract (`CLAUDE.md`), a settings file that turns on the protections Claude Code and
 Codex already have, and a probe that shows what those protections do on your machine.
 
+How the harness this kit is drawn from works, on the Return Authorship site:
+<https://returnauthorship.com/projects/try-the-harness/>
+
 ## What you need
 
 - Claude Code or Codex.
