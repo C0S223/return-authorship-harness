@@ -14,8 +14,11 @@ because the configuration parses.
    name wherever a step says `python3`. Missing tools: **STOP**, say what is
    missing and let the person install it. `jq` is optional: without it the context-size
    reminder's tests are skipped.
-2. **STOP:** the person checks that this copy is in their own account and is private. Do
-   not alter remotes, GitHub settings or credentials.
+2. Run `git remote get-url origin` and show the person the result. **STOP:** they check
+   that this copy is in their own account and is private. If it is a clone of the public
+   template itself, they make their own private copy on GitHub first (**Use this
+   template**, then **Private**) and clone it. Then they open that copy in Codex and you
+   start again at step 1. Do not alter remotes, GitHub settings or credentials.
 3. **STOP:** have the person read `AGENTS.md` and `.codex/config.toml` before trusting the
    project. The config asks for `approval_policy = "on-request"`,
    `sandbox_mode = "workspace-write"` and no network. Settings with a higher priority, or

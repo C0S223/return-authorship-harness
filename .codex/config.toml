@@ -7,8 +7,5 @@ project_doc_fallback_filenames = ["CLAUDE.md"]
 network_access = false
 
 [features]
-# This kit ships no Codex hooks. The two unified_exec values below are kept from an
-# earlier version and are not tested here.
+# This kit ships no Codex hooks.
 hooks = false
-unified_exec = false
-unified_exec_tty = false
