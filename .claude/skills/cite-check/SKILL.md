@@ -9,7 +9,7 @@ description: Lint a prose artifact's line cites, path mentions, section cites, q
 artifact, run it again. It exits non-zero on any FAIL.
 
 ```bash
-python .claude/skills/cite-check/cite_check.py <file.md> [<file.md> ...] [--quiet] [--phrase "text"] [--root <checkout>]
+python3 .claude/skills/cite-check/cite_check.py <file.md> [<file.md> ...] [--quiet] [--phrase "text"] [--root <checkout>]
 ```
 
 `--root` defaults to the tree this skill lives in; pass the worktree when linting a branch so

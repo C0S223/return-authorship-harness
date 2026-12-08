@@ -32,3 +32,6 @@ jobs:
           python-version: "3.14"
       - name: Run the tests
         run: python scripts/run_tests.py
+      # macOS ships bash 3.2 as /bin/bash, and the hooks run under it there.
+      - name: The hook tests under bash 3.2 rules
+        run: BASH_COMPAT=3.2 bash tests/test_auto_compact.sh

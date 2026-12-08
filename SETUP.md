@@ -18,11 +18,18 @@ tool call.
 
 ## 1. Check the tools
 
-Run `python3 --version`, then `python --version`, then `git --version`. On Linux or WSL2
-also run `bwrap --version` and `socat -V`.
+Run `python3 --version`, then `python --version`, then `git --version`, then
+`jq --version`. On Linux or WSL2 also run `bwrap --version` and `socat -V`.
 
 - **Python 3.11 or newer** runs the probe and the tests. Use the name that reports it
-  wherever a step says `python3`.
+  wherever a step says `python3`. A stock Mac has 3.9, or opens a dialog offering to
+  install the developer tools, which also bring 3.9: point them to python.org's macOS
+  installer, or `brew install python@3.13` if they use Homebrew. Ubuntu 22.04 has 3.10:
+  `sudo apt update && sudo apt install python3.11`, which is then named `python3.11`; run `python3.11
+  --version` and use that name wherever a step says `python3`. Ubuntu 24.04 has 3.12.
+- **`jq`** runs the context-size reminder, and its tests are skipped without it. Missing:
+  `brew install jq` on a Mac, `sudo apt update && sudo apt install jq` on Linux or WSL2. It is optional; say
+  that the reminder stays silent without it.
 - **`bubblewrap` and `socat`** are what Claude Code's sandbox is built on, on Linux and
   WSL2. With this kit's settings Claude Code is asked to refuse to start without them. If
   you are running and `bwrap` or `socat` is missing, the sandbox is not containing your
@@ -37,6 +44,11 @@ Anything else missing or too old: **STOP.** Name it and point them to its offici
 page. Installing is theirs by default. If they explicitly ask you to install it, that
 request is the yes for that one install: show the exact command first, and run only that.
 Claude Code must then be restarted so it finds the new tool.
+
+**Before any restart.** A restart starts a new conversation that does not know where setup
+stopped. Before asking for one, give them the exact words to type afterwards, for example
+"Continue SETUP.md at step 1". When a person says that, read this file again and start at
+that step, running its checks again.
 
 ## 2. A private copy that the person owns
 
@@ -78,7 +90,7 @@ fails, show them its line and say what it checks. Never edit a test to make it p
 
 Explain first: the settings file asks Claude Code for a sandbox, and the probe tries each
 forbidden act from your shell to see whether the machine really refuses it. Before you ask,
-read them all four effects from step 1 of `.claude/skills/safety-probe/SKILL.md`:
+read them the four effects from step 1 of `.claude/skills/safety-probe/SKILL.md`:
 
 - one empty file created in their home folder and removed at once;
 - a listing of three key folders, with no file opened and no name printed;
@@ -86,6 +98,9 @@ read them all four effects from step 1 of `.claude/skills/safety-probe/SKILL.md`
   `github.com`;
 - each protected path opened for append and closed, with no byte written. Four of them
   sit outside this checkout.
+
+Tell them too: if Claude Code asks whether to allow a connection to `example.com`,
+answer no. That request is the test, and allowing it makes the network row read FAIL.
 
 **STOP** and ask their yes to run it. With it, follow the skill. Read the result with them,
 row by row. On an act row, PASS means the machine refused the act, FAIL means it went
@@ -103,14 +118,14 @@ and give them this walkthrough, with their repository's link, in your last messa
    sidebar, open **Rules**, then **Rulesets**.
 2. Click **New ruleset**, then **New branch ruleset**.
 3. Give it any name, for example `protect main`. Set **Enforcement status** to **Active**.
-4. Under **Bypass list**: if the agent uses your own GitHub login, add nobody. Otherwise
-   add only yourself, or nobody. Never the agent's login or a role it has: anyone on this
-   list skips every rule.
+4. Leave the **Bypass list** empty. Anyone on it skips every rule, and on a personal
+   account it holds roles, not people: a role such as Repository admin can include the
+   agent's login.
 5. Under **Target branches**, click **Add target**, then **Include default branch**.
 6. Under **Branch protections**, tick **Require a pull request before merging**. Then
    tick **Require status checks to pass** and add the check named `gate`. On a fresh copy
    GitHub has never run `gate` and may not offer it: if it will not take the name, leave
-   that second box unticked for now. Step 9 brings you back.
+   that second box unticked for now. Item 9 below brings you back.
 7. Click **Create** at the bottom.
 8. If GitHub says the ruleset will not be enforced on this private repository, or that
    enforcement needs a paid plan, it is saved but not applied. Note it and go on.
@@ -122,8 +137,8 @@ Optional and stronger, only when the agent has its own login: put your own usern
 Owners**. A change to the safety files then waits for your approval. With one shared login
 this cannot work: GitHub does not let you approve your own pull request.
 
-Then tell me "saved", whether a not-enforced notice appeared, and who is on the bypass
-list.
+Then tell me "saved", whether a not-enforced notice appeared, and that the bypass list is
+empty.
 
 **Read it back yourself; do not rely on their report.** This needs GitHub's `gh` tool,
 signed in. Without it, say that you could not read the ruleset back and that what follows
@@ -167,23 +182,30 @@ the OB1 repository and say that its setup instructions are there. Help with any 
 Wait for them to say they are done or to skip it.
 
 If they want the board, first check its tools: run `supabase --version`, `psql
---version` and `openssl version`. If one is missing, say which, and stop until they have
-it; installing one asks first, as `CLAUDE.md` says. (`psql` can be skipped if they will
-paste the SQL into Supabase's SQL Editor.) Then follow `addons/board/README.md`, Install,
+--version`, `openssl version` and `claude --version` (step 5 uses the `claude` command,
+which the desktop app alone may not provide). If one is missing, say which, and stop until
+they have it; installing one asks first, as `CLAUDE.md` says. On a Mac, `brew install
+supabase/tap/supabase` and `brew install libpq` give the first two; Homebrew does not put
+`libpq`'s `psql` on the PATH, so they also run `brew link --force libpq`. `psql` can be skipped if they will paste the SQL
+into Supabase's SQL Editor. Then follow `addons/board/README.md`, Install,
 one numbered step at a time. Ask before each step that writes to Supabase, as `CLAUDE.md`
-says. Creating the Supabase project, `supabase login`, and steps 2, 3 and 5, which use
-the database connection string or the board key, are theirs to do in their own terminal:
-**STOP** for each. Both are secrets. Never put either in a file in this repository or
+says. Creating the Supabase project, `supabase login`, and steps 2 to 5 are theirs to do in
+their own terminal: **STOP** for each. Step 4 deploys to Supabase, which this kit's sandbox
+does not let your shell reach. Steps 2, 3 and 5 use the database connection string or the
+board key, and both are secrets. Never put either in a file in this repository or
 ask for one in the chat; if one appears in the chat, tell them to change it (a new
 database password, or a new key). When `claude mcp add` is done, ask them
-to restart Claude Code, then call `board_list_items` and show them the reply, which on a
-new board is `0 row(s)` and `[end of rows]`.
+to restart Claude Code and then to type "Continue SETUP.md at step 6: check the board".
+When they do, call `board_list_items` and show them the reply, which on a new board is
+`0 row(s)` and `[end of rows]`.
 
 ## 7. Done
 
 Summarize in a few lines what is now on, what is not, and anything left for them, using
 the probe's rows and the README's safety section. Then suggest they read `CLAUDE.md` and
-adjust it to their work; `AGENTS.md` must stay an exact copy of it.
+adjust it to their work. It is a safety file: where the settings' deny rules hold, the
+agent cannot edit it even with their yes, so they change it themselves, by pull request, and run `cp CLAUDE.md AGENTS.md` so `AGENTS.md` stays an exact
+copy.
 
 Last, offer the short tour: saying **onboard me** starts it, and when they say it, follow
 `ONBOARDING.md`.

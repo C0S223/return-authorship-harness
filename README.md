@@ -4,6 +4,34 @@ A starter kit that keeps you in charge of an AI coding agent. It is a short writ
 contract (`CLAUDE.md`), a settings file that turns on the protections Claude Code and
 Codex already have, and a probe that shows what those protections do on your machine.
 
+## What you need
+
+- Claude Code or Codex.
+- Git and Bash, and a GitHub account.
+- Python 3.11 or newer, named `python3`, `python` or `python3.11`, for the probe and the
+  tests.
+- On Linux or WSL2: `bubblewrap` and `socat`, for the sandbox.
+- `jq`, for the context-size reminder (`.claude/hooks/auto-compact/`). Without it the
+  reminder stays silent and its tests are skipped.
+
+## Get started
+
+**On Windows**, use WSL2, not Windows itself: these settings ask Claude Code to refuse to
+start there (see the table below). In Ubuntu under WSL2, run `sudo apt update && sudo apt
+install bubblewrap socat jq` first, and
+clone into your Linux home folder (`~`), not under `/mnt/c`. **On a Mac**, check
+`python3 --version`: a stock Mac has 3.9, and this kit needs 3.11 or newer (python.org,
+or `brew install python@3.13 jq`).
+
+1. On GitHub, click **Use this template**, choose **Private**, and create the copy under
+   your own account.
+2. Clone your copy (download it to your computer: GitHub's green **Code** button shows how),
+   open it in Claude Code, and say: **read SETUP.md and set me up**. For
+   Codex, say **read CODEX-SETUP.md and set me up**.
+3. The agent walks you through the rest one step at a time, and stops whenever a step is
+   yours to do.
+4. After setup, say **onboard me** for a short tour.
+
 ## What protects you, and what does not
 
 This kit adds no guard of its own. It switches on the platform's, and says where there is
@@ -60,25 +88,6 @@ Not protected anywhere:
 `.codex/config.toml` asks for Codex's own sandbox: writes inside the workspace, network
 off, approval on request. This kit has not probed it, and the probe script does not reach
 it.
-
-## What you need
-
-- Claude Code or Codex.
-- Git and Bash, and a GitHub account.
-- Python 3.11 or newer, named `python3` or `python`, for the probe and the tests.
-- On Linux or WSL2: `bubblewrap` and `socat`, for the sandbox.
-- `jq`, for the context-size reminder (`.claude/hooks/auto-compact/`). Without it the
-  reminder stays silent and nothing else changes.
-
-## Get started
-
-1. On GitHub, click **Use this template**, choose **Private**, and create the copy under
-   your own account.
-2. Clone your copy, open it in Claude Code, and say: **read SETUP.md and set me up**. For
-   Codex, say **read CODEX-SETUP.md and set me up**.
-3. The agent walks you through the rest one step at a time, and stops whenever a step is
-   yours to do.
-4. After setup, say **onboard me** for a short tour.
 
 ## What is inside
 

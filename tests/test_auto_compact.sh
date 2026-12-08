@@ -8,6 +8,9 @@
 # re-arm, (d) a jq -e assertion on the emitted hookEventName, (e) a
 # source=startup case. Do not delete one without replacing what it proves.
 set -u
+# The hooks need jq; without it they stay silent and every case here would fail
+# with an empty "got:". run_tests.py reports a leading "SKIP:" as a skip.
+command -v jq >/dev/null 2>&1 || { echo "SKIP: jq not on PATH (the context-size reminder needs it)"; exit 0; }
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 D="${AC_DIR:-$ROOT/.claude/hooks/auto-compact}"
 [ -d "$D" ] || { echo "no hook dir: $D"; exit 1; }

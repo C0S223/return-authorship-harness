@@ -520,7 +520,7 @@ server.registerTool(
       inputSchema: {
         key: z.string().describe("'<owner>/<repo>#<board item id>', e.g. acme/app#42"),
         title: z.string().describe("The item's board title, exactly as the board shows it"),
-        holder: z.string().describe("'<runtime>:<session>', e.g. claude-local:<session>, claude-cloud:<session>, codex-cloud:<task id>"),
+        holder: z.string().describe("'<runtime>:<session>', e.g. claude-host:<session>, claude-cloud:<session>, codex-cloud:<task id>"),
         scope: z.string().describe("Branch or worktree and the paths you will write"),
       },
     },
