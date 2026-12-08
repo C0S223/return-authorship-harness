@@ -112,6 +112,20 @@ class CodexConfig(unittest.TestCase):
         self.assertIs(cfg["sandbox_workspace_write"]["network_access"], False)
         self.assertEqual(["CLAUDE.md"], cfg["project_doc_fallback_filenames"])
 
+    def test_codex_setup_says_what_the_config_holds(self):
+        # CODEX-SETUP.md says the kit ships no Codex hooks, and quotes the config's
+        # settings as `key = value`. Each quoted one must hold in the config.
+        cfg = tomllib.loads((ROOT / ".codex" / "config.toml").read_text(encoding="utf-8"))
+        self.assertEqual({"hooks": False}, cfg["features"])
+        doc = (ROOT / "CODEX-SETUP.md").read_text(encoding="utf-8")
+        quoted = re.findall(r"`([a-z_]+ = [^`]+)`", doc)
+        self.assertEqual(3, len(quoted), quoted)
+        flat = dict(cfg, **cfg["sandbox_workspace_write"])
+        for q in quoted:
+            k, v = next(iter(tomllib.loads(q).items()))
+            with self.subTest(setting=q):
+                self.assertEqual(v, flat[k])
+
 
 class Codeowners(unittest.TestCase):
     def test_every_safety_file_has_the_one_owner(self):
