@@ -147,8 +147,13 @@ let the agent's shell reach. Step 5 changes only Claude Code's settings on your 
 - The server was checked with the TypeScript compiler for syntax and local names only.
   Its claim error mapping is tested by `tests/test_board_claim_errors.py`, which runs
   the handler under Node (22.6 or later) on the errors PostgreSQL returns.
-  It has not been run under Deno or deployed from this copy, so steps 3 to 5 are
-  untested here. If one fails, the error is the place to start.
+- The SQL was also applied in order to a new Supabase project, through Supabase's API
+  and not through `psql` or the SQL Editor, and `tests/check_privileges.sql` passed
+  there. The server was deployed to that project the same way and started under Deno.
+  With no key set it refused every MCP request with 401.
+- Not tested here: a request with a real key, the `supabase` commands in steps 3 and 4
+  (`link`, `secrets set`, `functions deploy`), and the Claude Code connection in step 5.
+  If one fails, the error is the place to start.
 
 ## License
 
