@@ -59,6 +59,13 @@ Explain: every pull request shows one check, `gate`. It runs the tests
 **Details** next to it to see which, and the agent says what that test checks. The agent
 never edits a test to turn it green.
 
+Say plainly which tests those are. On a fresh copy they are the kit's own: they check the
+kit's files, not the person's code, so a green `gate` says nothing yet about what they
+build. `scripts/run_tests.py` also runs any Python test they add as `tests/**/test*.py` or
+`scripts/test_*.py`. Tests in another language run only once a step for them is added to
+`.github/workflows/ci.yml`, which is a safety file: that change arrives as a pull request
+they merge.
+
 Ask: "Shall I tell you about the reviewers you can ask for?"
 
 ## 6. Reviewers, when they want one
