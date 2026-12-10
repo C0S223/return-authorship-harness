@@ -1,69 +1,88 @@
-"""Merge the kit's .claude/settings.json into a project's, for ADOPT.md step 5.
+"""Write the kit's .claude/settings.json into a project, for ADOPT.md steps 3 and 5.
 
     python3 <kit>/scripts/adopt_settings.py <project> [--allow-host HOST ...] [--write]
 
-Every key from both files survives. Lists are joined (the kit's entries first, then
-theirs that are not already there). Where both set the same key to different values,
-the kit's value is kept and the line is printed under RULE for the person to rule on.
-The kit's two README.md entries are renamed to HARNESS.md. Without --write it only
-prints the merged file and the RULE lines; with --write it writes the file.
-Standard library only.
+The output is the kit's settings whole, with its two README.md entries renamed to
+HARNESS.md and each --allow-host host added to sandbox.network.allowedDomains.
+Nothing of the project's own settings file is carried over. Without --write it
+prints the output, then under NOT CARRIED OVER every setting of theirs the output
+lacks, and writes nothing. With --write it writes <project>/.claude/settings.json
+and nothing else. Standard library only.
 """
+import argparse
 import json
-import sys
+import re
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent / ".claude" / "settings.json"
 RENAMES = {"Edit(/README.md)": "Edit(/HARNESS.md)", "./README.md": "./HARNESS.md"}
+MISSING = object()
 
 
-def merge(kit, theirs, path, rule):
-    if isinstance(kit, dict) and isinstance(theirs, dict):
-        out = dict(kit)
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, "adopt_settings.py: %s\n" % message)
+
+
+def host(value):
+    if not re.fullmatch(r"[a-z0-9]([a-z0-9.-]*[a-z0-9])?", value):
+        raise argparse.ArgumentTypeError("not a plain lowercase hostname: %r" % value)
+    return value
+
+
+def lost(theirs, ours, path):
+    """Each leaf of theirs that ours lacks, as (dotted path, value)."""
+    if isinstance(theirs, dict) and theirs:
+        ours = ours if isinstance(ours, dict) else {}
         for key, value in theirs.items():
-            out[key] = merge(kit[key], value, path + [key], rule) if key in kit else value
-        return out
-    if isinstance(kit, list) and isinstance(theirs, list):
-        return kit + [v for v in theirs if v not in kit]
-    if kit != theirs:
-        rule.append("%s: theirs %s, kit's %s kept"
-                    % (".".join(path), json.dumps(theirs), json.dumps(kit)))
-    return kit
+            yield from lost(value, ours.get(key, MISSING), path + [key])
+    elif isinstance(theirs, list) and theirs:
+        ours = ours if isinstance(ours, list) else []
+        for value in theirs:
+            if value not in ours:
+                yield ".".join(path), value
+    elif ours is MISSING or theirs != ours:
+        yield ".".join(path), theirs
 
 
-def main(argv):
-    write = "--write" in argv
-    argv = [a for a in argv if a != "--write"]
-    hosts = [argv[i + 1] for i, a in enumerate(argv) if a == "--allow-host"]
-    project = Path(argv[0])
-    kit = json.loads(KIT.read_text(encoding="utf-8"))
-    kit["permissions"]["deny"] = [RENAMES.get(e, e) for e in kit["permissions"]["deny"]]
-    fs = kit["sandbox"]["filesystem"]
+def main():
+    parser = Parser(prog="adopt_settings.py")
+    parser.add_argument("project")
+    parser.add_argument("--allow-host", action="append", default=[], type=host)
+    parser.add_argument("--write", action="store_true")
+    args = parser.parse_args()
+    project = Path(args.project)
+    if not project.is_dir():
+        parser.error("not an existing directory: %s" % project)
+    out = json.loads(KIT.read_text(encoding="utf-8"))
+    out["permissions"]["deny"] = [RENAMES.get(e, e) for e in out["permissions"]["deny"]]
+    fs = out["sandbox"]["filesystem"]
     fs["denyWrite"] = [RENAMES.get(e, e) for e in fs["denyWrite"]]
-    domains = kit["sandbox"]["network"]["allowedDomains"]
-    domains += [h for h in hosts if h not in domains]
+    domains = out["sandbox"]["network"]["allowedDomains"]
+    domains += [h for h in dict.fromkeys(args.allow_host) if h not in domains]
+    text = json.dumps(out, indent=2) + "\n"
     target = project / ".claude" / "settings.json"
-    theirs = json.loads(target.read_text(encoding="utf-8")) if target.is_file() else {}
-    rule = []
-    merged = merge(kit, theirs, [], rule)
-    for entry in theirs.get("permissions", {}).get("allow", []):
-        rule.append("permissions.allow: theirs %s kept; check it does not lift a kit deny"
-                    % json.dumps(entry))
-    if "defaultMode" in theirs.get("permissions", {}):
-        rule.append("permissions.defaultMode: theirs %s kept; check it does not skip prompts"
-                    % json.dumps(theirs["permissions"]["defaultMode"]))
-    for key in theirs.get("sandbox", {}):
-        rule.append("sandbox.%s: theirs is in the merged file; rule on it" % key)
-    text = json.dumps(merged, indent=2) + "\n"
-    if write:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text, encoding="utf-8")
+    if args.write:
+        target.parent.mkdir(exist_ok=True)
+        target.write_text(text, encoding="utf-8", newline="\n")
         print("wrote %s" % target)
-    else:
-        print(text, end="")
-    for line in rule:
-        print("RULE " + line)
+        return
+    print(text, end="")
+    print("NOT CARRIED OVER")
+    if not target.is_file():
+        print("nothing: the project has no .claude/settings.json")
+        return
+    try:
+        theirs = json.loads(target.read_bytes())
+    except ValueError:
+        print("all of it: their .claude/settings.json is not valid JSON")
+        return
+    if not isinstance(theirs, dict):
+        print("all of it: their .claude/settings.json is not a JSON object")
+        return
+    lines = ["%s: %s" % (path, json.dumps(value)) for path, value in lost(theirs, out, [])]
+    print("\n".join(lines) if lines else "nothing: every setting of theirs is in the output")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main()

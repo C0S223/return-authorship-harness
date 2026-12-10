@@ -208,13 +208,15 @@ def discover():
 
 # Indented too, so a TestCase's test methods match.
 TEST_DEF_RE = re.compile(r"^\s*(?:async\s+)?def test\w*\s*\(", re.M)
+# A top-level `if __name__ == "__main__":` line, not the word in a comment or string.
+MAIN_RE = re.compile(r"""^if\s+__name__\s*==\s*(["'])__main__\1\s*:""", re.M)
 
 
 def runs_none_as_script(path):
     """True if the file defines tests but has no `__main__` block to run them."""
     with open(path, encoding="utf-8", errors="replace") as fh:
         src = fh.read()
-    return bool(TEST_DEF_RE.search(src)) and "__main__" not in src
+    return bool(TEST_DEF_RE.search(src)) and not MAIN_RE.search(src)
 
 
 def rel(path):

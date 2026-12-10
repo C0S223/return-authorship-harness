@@ -1,8 +1,8 @@
 """ADOPT.md tells an agent which kit files to copy into another repository and
-which names to change in the copies, and scripts/adopt_settings.py merges the
-settings. This pins those statements to the tree and the merge to its contract,
-so a dropped file, a renamed target or a lost settings key cannot make the guide
-wrong silently.
+which names to change in the copies, and scripts/adopt_settings.py writes the
+settings. This pins those statements to the tree and the script to what the
+guide says it does, so a dropped file, a renamed target, a flag the script lacks
+or a setting of theirs carried over unseen cannot make the guide wrong silently.
 
     python scripts/test_adopt.py
 """
@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GUIDE = (ROOT / "ADOPT.md").read_text(encoding="utf-8")
 SETTINGS = (ROOT / ".claude" / "settings.json").read_text(encoding="utf-8")
-MERGER = ROOT / "scripts" / "adopt_settings.py"
+SCRIPT = ROOT / "scripts" / "adopt_settings.py"
 
 # The list is the guide's to change, but only together with this test.
 EXPECTED = [
@@ -47,15 +47,46 @@ def step(n):
     return GUIDE.split("\n## %d. " % n)[1].split("\n## ")[0]
 
 
-def key_paths(value, path=()):
-    """Every dict key path, and every list element under its list's path."""
-    if isinstance(value, dict):
-        for k, v in value.items():
-            yield path + (k,)
-            yield from key_paths(v, path + (k,))
-    elif isinstance(value, list):
-        for v in value:
-            yield path + (json.dumps(v, sort_keys=True),)
+# Flags ADOPT.md gives to other commands (python, git), not to the script.
+OTHER_FLAGS = {"--version", "--short", "--cached", "--stat", "--show-current"}
+HEADING = "NOT CARRIED OVER\n"
+THEIRS = {
+    "disableAllHooks": True,
+    "permissions": {"additionalDirectories": ["/"], "allow": ["Bash(curl:*)"]},
+    "env": {"FOO": "1"},
+    "hooks": {"PreToolUse": [{"hooks": [{"type": "command", "command": "echo mine"}]}]},
+    "sandbox": {"enabled": False},
+}
+
+
+def run(args, cwd=None):
+    return subprocess.run([sys.executable, str(SCRIPT)] + [str(a) for a in args],
+                          capture_output=True, cwd=cwd)
+
+
+def listing(folder):
+    """Every path under folder, with each file's bytes."""
+    return sorted((p.relative_to(folder).as_posix(),p.read_bytes() if p.is_file() else None)
+                  for p in Path(folder).rglob("*"))
+
+
+def kit_renamed(*hosts):
+    kit = json.loads(SETTINGS.replace("/README.md", "/HARNESS.md"))
+    kit["sandbox"]["network"]["allowedDomains"] += list(hosts)
+    return kit
+
+
+def project(tmp, settings=None):
+    proj = Path(tmp) / "proj"
+    proj.mkdir()
+    if settings is not None:
+        (proj / ".claude").mkdir()
+        (proj / ".claude" / "settings.json").write_text(settings, encoding="utf-8")
+    return proj
+
+
+def not_carried(out):
+    return out.decode("utf-8").split(HEADING, 1)[1]
 
 
 class Adopt(unittest.TestCase):
@@ -97,64 +128,111 @@ class Adopt(unittest.TestCase):
         for q in quoted:
             self.assertEqual(SETTINGS.count(q), 1, q)
 
-    def test_the_guide_runs_the_merge_script_and_offers_codex(self):
-        self.assertTrue(MERGER.is_file())
+    def test_every_flag_the_guide_names_is_one_the_script_takes(self):
+        flags = set(re.findall(r"(?<![\w-])--[a-z][a-z-]*", GUIDE)) - OTHER_FLAGS
+        self.assertEqual(flags, {"--write", "--allow-host"})
+        usage = run(["--help"]).stdout.decode("utf-8")
+        for flag in flags:
+            self.assertIn(flag, usage)
         self.assertIn("python3 <path to the kit>/scripts/adopt_settings.py <project path>", step(3))
-        self.assertIn("--write", step(5))
+        self.assertIn("python3 <path to the kit>/scripts/adopt_settings.py <project path> --write",
+                      step(5))
+        self.assertIn("`--allow-host <host>`", step(5))
+        self.assertIn("`NOT CARRIED OVER`", step(3))
         self.assertIn("`.codex/config.toml`", step(2))
         self.assertTrue((ROOT / ".codex" / "config.toml").is_file())
 
-    def test_the_merge_keeps_every_key_of_both_and_renames_the_readme(self):
-        theirs = {
-            "permissions": {
-                "allow": ["Bash(npm test)"],
-                "deny": ["Bash(rm:*)"],
-                "defaultMode": "acceptEdits",
-                "additionalDirectories": ["../shared"],
-            },
-            "sandbox": {
-                "enabled": False,
-                "excludedCommands": ["docker"],
-                "network": {"allowedDomains": ["example.org"]},
-            },
-            "env": {"PYTHONUTF8": "0", "FOO": "1"},
-            "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "echo hi"}]}]},
-            "model": "opus",
-        }
+    def test_a_dry_run_writes_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
-            target = Path(tmp) / ".claude" / "settings.json"
-            target.parent.mkdir()
-            target.write_text(json.dumps(theirs), encoding="utf-8")
-            run = subprocess.run(
-                [sys.executable, str(MERGER), tmp, "--allow-host", "npm.example.com", "--write"],
-                capture_output=True, text=True)
-            self.assertEqual(run.returncode, 0, run.stderr)
-            merged = json.loads(target.read_text(encoding="utf-8"))
-        kit = json.loads(SETTINGS.replace("/README.md", "/HARNESS.md"))
-        got = set(key_paths(merged))
-        self.assertEqual(set(key_paths(kit)) - got, set())
-        their_paths = set(key_paths(theirs))
-        # A scalar they set that the kit also sets keeps its path, with the kit's value.
-        self.assertEqual(their_paths - got, set())
-        self.assertNotIn("README.md", json.dumps(merged))
-        self.assertIn("npm.example.com", merged["sandbox"]["network"]["allowedDomains"])
-        self.assertIs(merged["sandbox"]["enabled"], True)
-        self.assertIs(merged["permissions"]["blockWritesOutsideWorkingDirectories"], True)
-        self.assertEqual(merged["env"]["PYTHONUTF8"], "1")
-        for expected in ("RULE sandbox.enabled: theirs false",
-                         "RULE env.PYTHONUTF8:",
-                         'RULE permissions.allow: theirs "Bash(npm test)"',
-                         'RULE permissions.defaultMode: theirs "acceptEdits"',
-                         "RULE sandbox.excludedCommands:"):
-            self.assertIn(expected, run.stdout)
+            project(tmp, json.dumps(THEIRS))
+            before = listing(tmp)
+            got = run([Path(tmp) / "proj", "--allow-host", "a.org"])
+            self.assertEqual(got.returncode, 0, got.stderr)
+            self.assertEqual(listing(tmp), before)
 
-    def test_the_merge_without_a_settings_file_writes_the_kits_renamed(self):
+    def test_the_dry_run_prints_the_bytes_write_writes(self):
         with tempfile.TemporaryDirectory() as tmp:
-            run = subprocess.run([sys.executable, str(MERGER), tmp, "--write"],
-                                 capture_output=True, text=True)
-            self.assertEqual(run.returncode, 0, run.stderr)
-            merged = json.loads((Path(tmp) / ".claude" / "settings.json").read_text(encoding="utf-8"))
-        self.assertEqual(merged, json.loads(SETTINGS.replace("/README.md", "/HARNESS.md")))
+            proj = project(tmp, json.dumps(THEIRS))
+            dry = run([proj, "--allow-host", "a.org"]).stdout.split(HEADING.encode())[0]
+            run([proj, "--allow-host", "a.org", "--write"])
+            self.assertEqual((proj / ".claude" / "settings.json").read_bytes(), dry)
+
+    def test_the_written_file_is_the_kits_with_the_renames_and_the_hosts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = project(tmp)
+            got = run([proj, "--allow-host", "a.org", "--allow-host=b.org",
+                       "--allow-host", "github.com", "--write"])
+            self.assertEqual(got.returncode, 0, got.stderr)
+            written = json.loads((proj / ".claude" / "settings.json").read_text(encoding="utf-8"))
+        kit = kit_renamed("a.org", "b.org")
+        self.assertEqual(written["permissions"]["deny"], kit["permissions"]["deny"])
+        self.assertEqual(written["sandbox"], kit["sandbox"])
+        self.assertEqual(written, kit)
+        self.assertNotIn("README.md", json.dumps(written))
+
+    def test_no_setting_of_theirs_is_carried_over_and_each_is_named(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = project(tmp, json.dumps(THEIRS))
+            lines = not_carried(run([proj]).stdout).splitlines()
+            run([proj, "--write"])
+            written = json.loads((proj / ".claude" / "settings.json").read_text(encoding="utf-8"))
+        self.assertEqual(written, kit_renamed())
+        for expected in ("disableAllHooks: true",
+                         'permissions.additionalDirectories: "/"',
+                         'permissions.allow: "Bash(curl:*)"',
+                         'env.FOO: "1"',
+                         'hooks.PreToolUse: {"hooks": [{"type": "command", "command": "echo mine"}]}',
+                         "sandbox.enabled: false"):
+            self.assertIn(expected, lines)
+        self.assertEqual(len(lines), 6, lines)
+
+    def test_a_project_path_that_does_not_exist_creates_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            before = listing(tmp)
+            got = run([Path(tmp) / "typo", "--write"])
+            self.assertEqual(got.returncode, 2)
+            self.assertEqual(got.stderr.count(b"\n"), 1, got.stderr)
+            self.assertEqual(listing(tmp), before)
+
+    def test_a_flag_before_the_path_writes_only_inside_the_project(self):
+        for args in (["--allow-host", "h.org", "proj", "--write"], ["--write", "proj"]):
+            with tempfile.TemporaryDirectory() as tmp:
+                project(tmp)
+                got = run(args, cwd=tmp)
+                self.assertEqual(got.returncode, 0, got.stderr)
+                self.assertEqual([p for p, _ in listing(tmp)],
+                                 ["proj", "proj/.claude", "proj/.claude/settings.json"])
+
+    def test_a_bad_or_missing_host_writes_nothing_and_raises_nothing(self):
+        bad = [["--allow-host", h] for h in
+               ("http://x.org", "*.x.org", "x.org:80", "x org", "X.org", "x.org/", "")]
+        for extra in bad + [["--allow-host"]]:
+            with tempfile.TemporaryDirectory() as tmp:
+                proj = project(tmp, "{}")
+                before = listing(tmp)
+                got = run([proj, "--write"] + extra)
+                self.assertEqual(got.returncode, 2, extra)
+                self.assertEqual(got.stderr.count(b"\n"), 1, got.stderr)
+                self.assertNotIn(b"Traceback", got.stderr)
+                self.assertEqual(listing(tmp), before, extra)
+
+    def test_a_file_that_is_not_a_json_object_is_reported_not_raised(self):
+        for text, said in (("{ // mine\n}", "not valid JSON"), ("[1]", "not a JSON object")):
+            with tempfile.TemporaryDirectory() as tmp:
+                got = run([project(tmp, text)])
+                self.assertEqual(got.returncode, 0, got.stderr)
+                self.assertEqual(got.stderr, b"")
+                self.assertIn(said, not_carried(got.stdout))
+
+    def test_writing_twice_changes_nothing_and_leaves_nothing_to_list(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = project(tmp, json.dumps(THEIRS))
+            run([proj, "--allow-host", "a.org", "--write"])
+            once = listing(tmp)
+            run([proj, "--allow-host", "a.org", "--write"])
+            self.assertEqual(listing(tmp), once)
+            after = not_carried(run([proj, "--allow-host", "a.org"]).stdout)
+        self.assertEqual(after, "nothing: every setting of theirs is in the output\n")
 
 
 if __name__ == "__main__":

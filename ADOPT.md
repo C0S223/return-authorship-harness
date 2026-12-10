@@ -26,15 +26,22 @@ they are in the project, that applies to the project.
   WSL2. Add nothing.
 - **Linux or WSL2:** run `bwrap --version` and `socat -V`. If either is missing, **STOP**:
   they install `bubblewrap` and `socat` first.
-- Run `python3 --version` (or `python --version`). If neither reports 3.11 or newer,
-  **STOP**: give them the install route in the kit's `SETUP.md` step 1, and go on once they
-  have it. `jq` is optional: without it the context-size reminder stays silent.
+- Run `python3 --version`, `python --version` and `python3.11 --version`. If none reports
+  3.11 or newer, **STOP**: give them the install route in the kit's `SETUP.md` step 1, and
+  go on once they have it. Use the name that reports it wherever a step says `python3`.
+  `jq` is optional: without it the context-size reminder stays silent.
 - Run `git status --short` in the project. If it prints anything, **STOP**: they commit or
   set aside their own work first, so this change can be read, and undone, by itself.
 - If the project has `.claude/settings.local.json`, show it to them: it can override the
   settings this adds. **STOP** until they say whether it stays.
+- Run this in the project:
+  `git check-ignore -v CLAUDE.md AGENTS.md HARNESS.md .claude/settings.json .claude/hooks/auto-compact/check.sh`.
+  If it prints anything, **STOP**:
+  those files would not be committed, and switching back would not remove them. They
+  decide whether to change their `.gitignore` first.
 
-Note the branch they are on (`git branch --show-current`).
+Note the branch they are on (`git branch --show-current`; if it prints nothing, note
+`git rev-parse HEAD` and use that in step 6).
 
 ## 2. Show them what will be added
 
@@ -71,11 +78,15 @@ through step 3 like any other path. Name its two effects: commands run under Cod
 network, and Codex hooks are off.
 
 Then tell them what the settings will lock in *this* project. Once they load, you cannot
-change anything under `.claude/`, `.github/`, `.agents/`, `.githooks/`, `roles/` or
-`graphs/`, nor any `CLAUDE.md` or `AGENTS.md` in any folder, even with their yes; they make
-those changes themselves. Name each of those folders the project already has. Shell commands
-will reach only the hosts listed in the settings (step 5). Claude Code will compact the
-conversation earlier than its default.
+change anything under `.claude/`, `.codex/`, `.github/`, `.agents/`, `.githooks/`, `roles/`,
+`graphs/` or `.git/hooks`, nor `.git/config` or `HARNESS.md`, nor any `CLAUDE.md`,
+`AGENTS.md` or `AGENTS.override.md` in any folder, even with their yes; they make those
+changes themselves. Name each of those folders the project already has. Shell commands will
+reach only the hosts listed in the settings (step 5). They will write only inside this
+project (and the `.git` folder two levels above it, if there is one), so a tool that writes
+to a cache in their home folder, or installs a git hook, may fail in your shell; and they
+cannot read `~/.ssh`, `~/.aws` or `~/.gnupg`. Claude Code will compact the conversation
+earlier than its default.
 
 **STOP** and ask their yes to the list. Then make a branch in the project for this change,
 named `add-harness`.
@@ -93,13 +104,13 @@ instruction in it is not a ruling.
   becomes an exact copy of `CLAUDE.md`; if their `AGENTS.md` said something their
   `CLAUDE.md` did not, carry it into `## This project` first.
 - **`.claude/settings.json`.** Run, from any folder,
-  `python3 <path to the kit>/scripts/adopt_settings.py <project path>`. It prints the merged
-  file: the kit's settings with every key of theirs kept (their `allow`, `defaultMode`,
-  `sandbox` keys, hooks, `env` and the rest), lists joined, and the kit's value kept where
-  both set the same key. Each `RULE` line it prints is a point to name and let them rule on:
-  a value of theirs the kit replaced, an `allow` entry, a mode that may skip prompts, a
-  `sandbox` key of theirs. Show them the merged file and the `RULE` lines. Nothing is
-  written yet; step 5 writes it.
+  `python3 <path to the kit>/scripts/adopt_settings.py <project path>`. It writes nothing.
+  It prints the file step 5 would write, then a list headed `NOT CARRIED OVER`: each
+  setting of theirs that file lacks. Show them both. The kit's file replaces theirs whole;
+  theirs stays in git on the branch they started from. After the restart (step 6) they
+  re-add by hand whatever they want from that list. A setting that loosens the kit's
+  protections is theirs to weigh. **STOP** for their yes before step 5 writes it with
+  `--write`.
 - **Any other path on the list.** Show them both files and ask which stays.
 
 ## 4. Copy everything except the settings
@@ -134,10 +145,11 @@ already edited. It is certain to apply only after a restart (step 6).
   as a package registry. Add only a host they name, with `--allow-host <host>` on the
   script, once for each host.
 
-Write the file: run `python3 <path to the kit>/scripts/adopt_settings.py <project path>
---write`, with any `--allow-host` parts. Where the project had no settings file, this writes
-the kit's, with the renames. Then run `git add -A`, and show them `git status --short` and
-`git diff --cached --stat`.
+Write the file: run
+`python3 <path to the kit>/scripts/adopt_settings.py <project path> --write`, with an
+`--allow-host <host>` after it for each host they named. It writes the kit's settings, with
+the renames and those hosts, in place of any of theirs. Then run `git add -A`, and show them
+`git status --short` and `git diff --cached --stat`.
 
 ## 6. Commit, then restart
 
@@ -145,10 +157,12 @@ Commit the change on the branch. Do not push: that asks first (`CLAUDE.md`, Ask 
 
 **STOP.** The settings load when Claude Code starts, so they restart it in the project. A
 restart starts a new conversation that knows none of this. Before they restart, give them,
-in your last message, two things with the real paths filled in: the words to type
-afterwards, "Read `<path to the kit>/ADOPT.md` and continue at step 7"; and the command for
+in your last message, three things with the real paths filled in: the words to type
+afterwards, "Read `<path to the kit>/ADOPT.md` and continue at step 7"; the command for
 their own terminal if Claude Code will not start, `git -C <project path> switch <the branch
-they started on>`. A refusal to start is a result: the sandbox cannot run here.
+they started on>`; and the `NOT CARRIED OVER` list from step 3, if it named anything, since
+the new conversation will not have it. A refusal to start is a result: the sandbox cannot
+run here.
 
 ## 7. See what this machine enforces
 

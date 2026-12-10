@@ -65,9 +65,10 @@ build. `scripts/run_tests.py` also runs any Python test they add as `tests/**/te
 `scripts/test_*.py`. It starts each file as a script, so a test file counts only if it runs
 its own tests when started that way: put the tests in a `unittest.TestCase` class and end
 the file with `if __name__ == "__main__": unittest.main()`. A file that defines tests
-without that last block is reported FAIL, with a line saying what to add. Tests in another
-language run only once a step for them is added to `.github/workflows/ci.yml`, which is a
-safety file: they make that change themselves, by a pull request they merge.
+but has no line starting `if __name__ == "__main__":` at the left margin is reported FAIL,
+with a line saying what to add. A mention of `__main__` in a comment does not count. Tests
+in another language run only once a step for them is added to `.github/workflows/ci.yml`,
+which is a safety file: they make that change themselves, by a pull request they merge.
 
 Ask: "Shall I tell you about the reviewers you can ask for?"
 
