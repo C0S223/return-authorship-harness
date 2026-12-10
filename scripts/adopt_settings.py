@@ -12,6 +12,7 @@ and nothing else. Standard library only.
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent / ".claude" / "settings.json"
@@ -62,11 +63,19 @@ def main():
     domains += [h for h in dict.fromkeys(args.allow_host) if h not in domains]
     text = json.dumps(out, indent=2) + "\n"
     target = project / ".claude" / "settings.json"
+    link = next((p for p in (target.parent, target) if p.is_symlink()), None)
     if args.write:
+        if project.resolve() == KIT.parent.parent:
+            parser.error("that is the kit itself, not a project: %s" % project)
+        if link:
+            parser.error("will not write through a symlink: %s" % link)
         target.parent.mkdir(exist_ok=True)
         target.write_text(text, encoding="utf-8", newline="\n")
         print("wrote %s" % target)
         return
+    if link:
+        print("adopt_settings.py: %s is a symlink; --write will refuse it" % link,
+              file=sys.stderr)
     print(text, end="")
     print("NOT CARRIED OVER")
     if not target.is_file():

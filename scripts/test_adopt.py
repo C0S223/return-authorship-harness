@@ -234,6 +234,45 @@ class Adopt(unittest.TestCase):
             after = not_carried(run([proj, "--allow-host", "a.org"]).stdout)
         self.assertEqual(after, "nothing: every setting of theirs is in the output\n")
 
+    def test_a_symlinked_settings_file_or_folder_is_refused_and_its_target_kept(self):
+        for linked in ("settings.json", ".claude"):
+            with tempfile.TemporaryDirectory() as tmp:
+                outside = Path(tmp) / "outside"
+                (outside / ".claude").mkdir(parents=True)
+                (outside / ".claude" / "settings.json").write_text(json.dumps(THEIRS))
+                proj = project(tmp)
+                if linked == ".claude":
+                    (proj / ".claude").symlink_to(outside / ".claude")
+                else:
+                    (proj / ".claude").mkdir()
+                    (proj / ".claude" / "settings.json").symlink_to(
+                        outside / ".claude" / "settings.json")
+                before = listing(outside)
+                link = proj / ".claude" / ("" if linked == ".claude" else linked)
+                dry = run([proj])
+                self.assertEqual(dry.returncode, 0, dry.stderr)
+                self.assertEqual(dry.stderr.count(b"\n"), 1, dry.stderr)
+                self.assertIn(("%s is a symlink" % link).encode(), dry.stderr)
+                got = run([proj, "--write"])
+                self.assertEqual(got.returncode, 2, linked)
+                self.assertEqual(got.stderr.count(b"\n"), 1, got.stderr)
+                self.assertIn(str(link).encode(), got.stderr)
+                self.assertEqual(listing(outside), before, linked)
+
+    def test_the_kit_itself_as_the_project_is_refused_and_left_byte_identical(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            kit = Path(tmp) / "kit"
+            (kit / "scripts").mkdir(parents=True)
+            (kit / ".claude").mkdir()
+            (kit / "scripts" / "adopt_settings.py").write_bytes(SCRIPT.read_bytes())
+            (kit / ".claude" / "settings.json").write_text(SETTINGS, encoding="utf-8")
+            before = listing(kit)
+            got = subprocess.run([sys.executable, str(kit / "scripts" / "adopt_settings.py"),
+                                  str(kit), "--write"], capture_output=True)
+            self.assertEqual(got.returncode, 2, got.stdout)
+            self.assertEqual(got.stderr.count(b"\n"), 1, got.stderr)
+            self.assertEqual(listing(kit), before)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -23,7 +23,8 @@ Ask: "Shall I show you what protects your files, and what does not?"
 
 Explain, from `README.md`'s safety section and their own probe result if they ran one: the
 protection is the platform's sandbox and permission rules, plus the rule on their main
-branch on GitHub. The contract is text: the agent is told to follow it, and nothing makes
+branch on GitHub, if they added it (`SETUP.md` step 5); if not, say that nothing on GitHub
+stops a push to it. The contract is text: the agent is told to follow it, and nothing makes
 it. Name plainly what is not protected on their machine. Never call a machine protected on
 the strength of the settings file alone.
 

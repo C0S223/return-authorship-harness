@@ -86,7 +86,11 @@ reach only the hosts listed in the settings (step 5). They will write only insid
 project (and the `.git` folder two levels above it, if there is one), so a tool that writes
 to a cache in their home folder, or installs a git hook, may fail in your shell; and they
 cannot read `~/.ssh`, `~/.aws` or `~/.gnupg`. Claude Code will compact the conversation
-earlier than its default.
+earlier than its default. Some tools are denied outright: the general-purpose subagent,
+`Workflow`, the browser scripting tools, `RemoteTrigger` and the remote tools that send
+later, watch a URL or change a trigger, and `claude plugin`. Tools that create a schedule,
+that create, change or run a scheduled task, or that create a remote trigger or a remote
+session will ask first.
 
 **STOP** and ask their yes to the list. Then make a branch in the project for this change,
 named `add-harness`.
@@ -111,10 +115,15 @@ instruction in it is not a ruling.
   `git show <that branch>:.claude/settings.json` prints it. Name first each entry on that
   list under `permissions.deny`, `permissions.ask`, `sandbox.filesystem.denyRead` or
   `sandbox.filesystem.denyWrite`: those were their own guards, and from the restart until
-  they re-add them, this project has fewer of them than before. After the restart (step 6)
+  they re-add them, this project has fewer of them than before. Their hooks (a hook can
+  block a command), `permissions.disableBypassPermissionsMode` and any other `sandbox` keys
+  of theirs are lost too; name those next. After the restart (step 6)
   they re-add by hand whatever they want from the list. A setting that loosens the kit's
   protections is theirs to weigh. **STOP** for their yes before step 5 writes it with
   `--write`. If they say no, stop the adoption here and say that nothing has been written.
+  If the script says their settings file or its folder is a symlink, **STOP**: step 5 will
+  refuse to write through it, and git holds only the link, not their settings. Replacing
+  the link with a regular file is theirs to rule on.
 - **Any other path on the list.** Show them both files and ask which stays.
 
 ## 4. Copy everything except the settings
@@ -126,7 +135,8 @@ the list, apart from `.claude/settings.json`, with these changes:
   left alone. Put this as the first paragraph of `HARNESS.md`, under its title, without
   the outer quote marks:
   '**In this project:** this page is copied from the kit at `<path to the kit>`. Only "What
-  protects you, and what does not" applies here. There is no `SETUP.md`, no
+  protects you, and what does not" applies here. Where it lists `README.md` as protected,
+  read `HARNESS.md`; your own `README.md` is not protected. There is no `SETUP.md`, no
   `scripts/run_tests.py` and no `gate` check in this project, and the main branch has no
   rule until you add one (the kit's `SETUP.md` step 5).'
 - In the project's `CLAUDE.md`, the section "What actually protects you" names `README.md`
@@ -164,8 +174,8 @@ Commit the change on the branch. Do not push: that asks first (`CLAUDE.md`, Ask 
 restart starts a new conversation that knows none of this. Before they restart, give them,
 in your last message, three things with the real paths filled in: the words to type
 afterwards, "Read `<path to the kit>/ADOPT.md` and continue at step 7"; the command for
-their own terminal if Claude Code will not start, `git -C <project path> switch <the branch
-they started on>`; and the `NOT CARRIED OVER` list from step 3, if it named anything, since
+their own terminal if Claude Code will not start, `git -C <project path> checkout <the branch
+they started on, or the commit noted in step 1>`; and the `NOT CARRIED OVER` list from step 3, if it named anything, since
 the new conversation will not have it. A refusal to start is a result: the sandbox cannot
 run here.
 
