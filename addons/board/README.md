@@ -13,7 +13,8 @@ Nothing in this kit needs it. `SETUP.md` step 6 offers it.
   bad argument, when nothing was written; or an error when the state is unknown. A released claim is deleted; one released as done is kept.
 - **Seats.** Named positions (say `reviewer`) that sessions occupy one after another,
   with a mailbox addressed to the seat. Nothing wakes a session: it reads its inbox
-  when it calls `seat_inbox`.
+  when it calls `seat_inbox`. `TEAM.md` and `docs/seats.md`, at the top of this kit, show one
+  way to use them.
 - **Retro.** `board_unfiled` lists closed items that no periodic review has looked at
   yet, and `board_file` marks one as looked at.
 
