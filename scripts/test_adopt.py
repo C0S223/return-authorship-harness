@@ -266,12 +266,14 @@ class Adopt(unittest.TestCase):
             (kit / ".claude").mkdir()
             (kit / "scripts" / "adopt_settings.py").write_bytes(SCRIPT.read_bytes())
             (kit / ".claude" / "settings.json").write_text(SETTINGS, encoding="utf-8")
+            (Path(tmp) / "link").symlink_to(kit, target_is_directory=True)
             before = listing(kit)
-            got = subprocess.run([sys.executable, str(kit / "scripts" / "adopt_settings.py"),
-                                  str(kit), "--write"], capture_output=True)
-            self.assertEqual(got.returncode, 2, got.stdout)
-            self.assertEqual(got.stderr.count(b"\n"), 1, got.stderr)
-            self.assertEqual(listing(kit), before)
+            for named in (kit, ".", Path(tmp) / "link"):
+                got = subprocess.run([sys.executable, str(kit / "scripts" / "adopt_settings.py"),
+                                      str(named), "--write"], capture_output=True, cwd=kit)
+                self.assertEqual(got.returncode, 2, (named, got.stdout))
+                self.assertEqual(got.stderr.count(b"\n"), 1, got.stderr)
+                self.assertEqual(listing(kit), before, named)
 
 
 if __name__ == "__main__":

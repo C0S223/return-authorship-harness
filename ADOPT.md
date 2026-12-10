@@ -122,8 +122,9 @@ instruction in it is not a ruling.
   protections is theirs to weigh. **STOP** for their yes before step 5 writes it with
   `--write`. If they say no, stop the adoption here and say that nothing has been written.
   If the script says their settings file or its folder is a symlink, **STOP**: step 5 will
-  refuse to write through it, and git holds only the link, not their settings. Replacing
-  the link with a regular file is theirs to rule on.
+  refuse to write through it, and if the link points outside the project, git holds only
+  the link, not their settings. Replacing the link with a regular file is theirs to rule
+  on.
 - **Any other path on the list.** Show them both files and ask which stays.
 
 ## 4. Copy everything except the settings
