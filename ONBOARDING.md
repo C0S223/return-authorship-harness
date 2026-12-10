@@ -23,7 +23,8 @@ Ask: "Shall I show you what protects your files, and what does not?"
 
 Explain, from `README.md`'s safety section and their own probe result if they ran one: the
 protection is the platform's sandbox and permission rules, plus the rule on their main
-branch on GitHub. The contract is text: the agent is told to follow it, and nothing makes
+branch on GitHub, if they added it (`SETUP.md` step 5); if not, say that nothing on GitHub
+stops a push to it. The contract is text: the agent is told to follow it, and nothing makes
 it. Name plainly what is not protected on their machine. Never call a machine protected on
 the strength of the settings file alone.
 
@@ -58,6 +59,18 @@ Explain: every pull request shows one check, `gate`. It runs the tests
 (`python3 scripts/run_tests.py`). Green means they passed. Red means one failed: they click
 **Details** next to it to see which, and the agent says what that test checks. The agent
 never edits a test to turn it green.
+
+Say plainly which tests those are. On a fresh copy they are the kit's own: they check the
+kit's files, not the person's code, so a green `gate` says nothing yet about what they
+build. `scripts/run_tests.py` also runs any Python test they add as `tests/**/test*.py` or
+`scripts/test_*.py`. It starts each file as a script, so a test file counts only if it runs
+its own tests when started that way: put the tests in a `unittest.TestCase` class and end
+the file with `if __name__ == "__main__": unittest.main()`. A file that defines tests
+but has no line starting `if __name__ == "__main__":` at the left margin is reported FAIL,
+with a line saying what to add. Either kind of quote mark works; a mention of `__main__`
+in a comment does not count. Tests in another language run only once a step for them is
+added to `.github/workflows/ci.yml`, which is a safety file: they make that change
+themselves, by a pull request they merge.
 
 Ask: "Shall I tell you about the reviewers you can ask for?"
 

@@ -23,6 +23,10 @@ A suite whose directory is a package (holds __init__.py) runs with the
 package's parent prepended to PYTHONPATH, so `import <package>.x` resolves
 from the package's top.
 
+A discovered file that defines `test*` functions or methods but has no
+`__main__` block is FAIL without being run: started as a script it would exit 0
+having run none of them (a pytest-style file, or unittest without unittest.main()).
+
 Output: one line per suite (PASS/FAIL/SKIP name seconds) as each completes,
 summary line.
 Exit codes: 0 all green, 1 one or more suites FAILed, 2 runner internal
@@ -202,6 +206,19 @@ def discover():
                       if not in_nested_checkout(p)))
 
 
+# Indented too, so a TestCase's test methods match.
+TEST_DEF_RE = re.compile(r"^\s*(?:async\s+)?def test\w*\s*\(", re.M)
+# A top-level `if __name__ == "__main__":` line, not the word in a comment or string.
+MAIN_RE = re.compile(r"""^if\s+__name__\s*==\s*(["'])__main__\1\s*:""", re.M)
+
+
+def runs_none_as_script(path):
+    """True if the file defines tests but has no `__main__` block to run them."""
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        src = fh.read()
+    return bool(TEST_DEF_RE.search(src)) and not MAIN_RE.search(src)
+
+
 def rel(path):
     return os.path.relpath(path, ROOT).replace(os.sep, "/")
 
@@ -317,6 +334,11 @@ def main():
         if r in SKIP:
             print("SKIP %-60s (%s)" % (r, SKIP[r]))
             results.append(("SKIP", r, 0.0, b""))
+            continue
+        if runs_none_as_script(path):
+            record("FAIL", r, 0.0, b"[runner] defines tests but runs none as a script: put them "
+                   b"in a unittest.TestCase class and end the file with "
+                   b"`if __name__ == \"__main__\": unittest.main()`\n")
             continue
         job = (r, [sys.executable, os.path.basename(path)] + ARGS.get(r, []),
                os.path.dirname(path))

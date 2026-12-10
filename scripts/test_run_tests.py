@@ -41,6 +41,15 @@ An earlier fix added one:
       the package's top, with the caller's PYTHONPATH prepended to rather than
       replaced; a suite outside any package sees its env untouched.
 
+One more:
+
+  T1  a file that defines tests but has no `__main__` block (pytest-style
+      functions, or a TestCase class with no unittest.main()) is FAIL with one
+      line saying what to add, not a PASS that ran nothing; so is one that
+      names `__main__` only in a comment or a string. A file with the block,
+      in either quote style, and a plain script with no test definitions,
+      still run.
+
 Fixture suites timestamp themselves into $MARKS, so overlap is measured from
 the suites' own clocks rather than inferred from the runner's wall time.
 
@@ -469,7 +478,45 @@ def check_s1_inner_skips_are_named():
     print("s1 ok: unittest skips inside a passing suite are counted and named")
 
 
+def check_t1_tests_that_never_run_fail():
+    pytest_style = "tests/test_pytest_style.py"
+    no_main = "tests/test_unittest_no_main.py"
+    comment_main = "tests/test_comment_main.py"
+    string_main = "tests/test_string_main.py"
+    with_main = "tests/test_unittest_main.py"
+    single_main = "tests/test_single_quote_main.py"
+    script = "tests/test_script.py"
+    bodies = {
+        pytest_style: "def test_mine():\n    assert False\n",
+        no_main: ("import unittest\n\nclass T(unittest.TestCase):\n"
+                  "    def test_x(self):\n        self.fail()\n"),
+        comment_main: ("# run me with __main__ some day\n"
+                       "def test_x():\n    assert False\n"),
+        string_main: ("WHEN = 'if __name__ == \"__main__\":'\n"
+                      "def test_x():\n    assert False\n"),
+        with_main: ("import unittest\n\nclass T(unittest.TestCase):\n"
+                    "    def test_x(self):\n        pass\n\n"
+                    "if __name__ == \"__main__\":\n    unittest.main()\n"),
+        single_main: ("import unittest\n\nclass T(unittest.TestCase):\n"
+                      "    def test_x(self):\n        pass\n\n"
+                      "if __name__=='__main__' :\n    unittest.main()\n"),
+        script: TRIVIAL,
+    }
+    with tempfile.TemporaryDirectory() as tmp:
+        runner = make_root(tmp, py_suites=list(bodies), bodies=bodies)
+        code, out = run_runner(runner)
+    assert code == 1, "a file whose tests never run must fail the run\n%s" % out
+    got = dict((name, status) for status, name in verdicts(out))
+    assert got == {pytest_style: "FAIL", no_main: "FAIL", comment_main: "FAIL",
+                   string_main: "FAIL", with_main: "PASS", single_main: "PASS",
+                   script: "PASS"}, got
+    assert out.count("defines tests but runs none as a script") == 4, out
+    assert 'if __name__ == "__main__": unittest.main()' in out, out
+    print("t1 ok: a test file with no __main__ block is FAIL, with what to add")
+
+
 def main():
+    check_t1_tests_that_never_run_fail()
     check_s1_inner_skips_are_named()
     check_n1_no_handle_leak()
     check_n2_timeout_config()

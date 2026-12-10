@@ -31,9 +31,17 @@ or `brew install python@3.13 jq`).
 2. Clone your copy (download it to your computer: GitHub's green **Code** button shows how),
    open it in Claude Code, and say: **read SETUP.md and set me up**. For
    Codex, say **read CODEX-SETUP.md and set me up**.
-3. The agent walks you through the rest one step at a time, and stops whenever a step is
-   yours to do.
+3. The agent asks whether you want the quick path (check the tools, run the tests, see
+   what your machine enforces) or the full one, which adds the rule on your main branch
+   and the optional board. It walks you through one step at a time, and stops whenever a
+   step is yours to do.
 4. After setup, say **onboard me** for a short tour.
+
+**Already have a repository?** You do not need a new one. Clone this kit to a folder
+outside your project, open your own project in Claude Code, and say: **read `<path to the
+kit>/ADOPT.md` and add the kit to this repo**. The agent copies in the contract, the
+settings, the probe and the two reviewers on a branch, and asks before it touches a file
+you already have. This path is newer than the template and has had less use.
 
 ## What protects you, and what does not
 
@@ -104,13 +112,26 @@ it.
 - `.claude/agents/`, `roles/`: two reviewers and two helpers you can ask for. `roles/` holds
   longer prompts for three of them and one for drafting a pull request description.
 - `.claude/skills/`, `graphs/grill.md`: optional workflows.
-- `scripts/run_tests.py`: runs the tests; GitHub runs it on each pull request.
+- `scripts/run_tests.py`: runs the tests; GitHub runs it on each pull request. On a fresh
+  copy these are the kit's own tests, so a green check says nothing yet about your code.
+  It also runs Python tests you add under `tests/`; `ONBOARDING.md` step 5 says what
+  other tests need.
 - `scripts/cloud-setup.sh`: for a cloud environment's setup script, if you choose to use
   it. It makes `python` resolve to `python3` and does nothing else.
-- `docs/`: notes and past decisions. Some describe machinery this kit no longer has.
-- `work/`, `grills/`, `handoffs/`: history from earlier versions, much of it about that
-  machinery. `work/6877-safety-cut/REPORT.md` says what changes for a copy made from an
-  earlier version.
+- `docs/`: the two notes the context-size reminder points to.
+- `handoffs/auto/`: where that reminder's resume notes are kept. Reviews are filed under
+  `grills/` and finished work under `work/`; each folder appears when first used.
+- History from earlier versions, much of it about machinery this kit no longer has, is out
+  of the tree and still in git:
+  <https://github.com/C0S223/return-authorship-harness/tree/aa763e5c6b1bc7c9808bef44ccaa730ab2877167>. The file
+  `work/6877-safety-cut/REPORT.md` there says what changes for a copy made from an earlier
+  version.
+
+## Feedback
+
+Tried it? Say where it confused you or broke: open an issue at
+<https://github.com/C0S223/return-authorship-harness/issues>. The repository is public, so
+leave out anything private.
 
 ## License
 

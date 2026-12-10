@@ -16,6 +16,22 @@ between tool calls, so the person may see only the last message of your turn. Ev
 instruction, and each walkthrough below in full, goes in that last message, after your final
 tool call.
 
+**A project they already have:** this file sets up a fresh copy of the template. To add the
+kit to a repository that already holds their work, follow `ADOPT.md` instead.
+
+## Quick or full
+
+Before step 1, ask which they want, as one question:
+
+- **Quick:** steps 1 to 4, then step 7. They end with the tools checked, the tests run and
+  a probe result showing what this machine enforces.
+- **Full:** every step. It adds the rule on the main branch on GitHub (step 5, their own
+  clicks) and the optional board (step 6).
+
+On the quick path, say in step 7 that the main branch is not protected: until step 5 is
+done, nothing on GitHub stops a push to it. Tell them they can say **"Continue SETUP.md at
+step 5"** at any time, and when they do, read this file again and start there.
+
 ## 1. Check the tools
 
 Run `python3 --version`, then `python --version`, then `git --version`, then
