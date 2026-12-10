@@ -105,12 +105,16 @@ instruction in it is not a ruling.
   `CLAUDE.md` did not, carry it into `## This project` first.
 - **`.claude/settings.json`.** Run, from any folder,
   `python3 <path to the kit>/scripts/adopt_settings.py <project path>`. It writes nothing.
-  It prints the file step 5 would write, then a list headed `NOT CARRIED OVER`: each
-  setting of theirs that file lacks. Show them both. The kit's file replaces theirs whole;
-  theirs stays in git on the branch they started from. After the restart (step 6) they
-  re-add by hand whatever they want from that list. A setting that loosens the kit's
+  It prints the file step 5 would write, before any host step 5 adds, then a list headed
+  `NOT CARRIED OVER`: each setting of theirs that file lacks. Show them both. The kit's file
+  replaces theirs whole; theirs stays in git on the branch they started from, and
+  `git show <that branch>:.claude/settings.json` prints it. Name first each entry on that
+  list under `permissions.deny`, `permissions.ask`, `sandbox.filesystem.denyRead` or
+  `sandbox.filesystem.denyWrite`: those were their own guards, and from the restart until
+  they re-add them, this project has fewer of them than before. After the restart (step 6)
+  they re-add by hand whatever they want from the list. A setting that loosens the kit's
   protections is theirs to weigh. **STOP** for their yes before step 5 writes it with
-  `--write`.
+  `--write`. If they say no, stop the adoption here and say that nothing has been written.
 - **Any other path on the list.** Show them both files and ask which stays.
 
 ## 4. Copy everything except the settings
@@ -143,7 +147,8 @@ already edited. It is certain to apply only after a restart (step 6).
 - Read them the `allowedDomains` list under `sandbox.network`: with the sandbox on, shell
   commands reach only those hosts. Ask whether their build or tests need another one, such
   as a package registry. Add only a host they name, with `--allow-host <host>` on the
-  script, once for each host.
+  script, once for each host. The script takes a plain lowercase host name and refuses
+  anything else, a wildcard included.
 
 Write the file: run
 `python3 <path to the kit>/scripts/adopt_settings.py <project path> --write`, with an

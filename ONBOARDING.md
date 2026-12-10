@@ -66,9 +66,10 @@ build. `scripts/run_tests.py` also runs any Python test they add as `tests/**/te
 its own tests when started that way: put the tests in a `unittest.TestCase` class and end
 the file with `if __name__ == "__main__": unittest.main()`. A file that defines tests
 but has no line starting `if __name__ == "__main__":` at the left margin is reported FAIL,
-with a line saying what to add. A mention of `__main__` in a comment does not count. Tests
-in another language run only once a step for them is added to `.github/workflows/ci.yml`,
-which is a safety file: they make that change themselves, by a pull request they merge.
+with a line saying what to add. Either kind of quote mark works; a mention of `__main__`
+in a comment does not count. Tests in another language run only once a step for them is
+added to `.github/workflows/ci.yml`, which is a safety file: they make that change
+themselves, by a pull request they merge.
 
 Ask: "Shall I tell you about the reviewers you can ask for?"
 
