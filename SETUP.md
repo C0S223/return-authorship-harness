@@ -223,9 +223,9 @@ adjust it to their work. It is a safety file: where the settings' deny rules hol
 agent cannot edit it even with their yes, so they change it themselves, by pull request, and run `cp CLAUDE.md AGENTS.md` so `AGENTS.md` stays an exact
 copy.
 
+If the board from step 6 is connected, say that **set up my team** starts `TEAM.md`, a
+way to run a few sessions that hand work to each other through the board's seats. It is
+optional, and parts of it are not yet tested; that file says which.
+
 Last, offer the short tour: saying **onboard me** starts it, and when they say it, follow
 `ONBOARDING.md`.
-
-If the board from step 6 is connected, say one more thing: **set up my team** starts
-`TEAM.md`, a way to run a few sessions that hand work to each other through the board's
-seats. It is optional, and parts of it are not yet tested; that file says which.

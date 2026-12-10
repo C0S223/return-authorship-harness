@@ -7,16 +7,16 @@ their word. This file adds nothing to `CLAUDE.md`; where the two seem to disagre
 
 ## Why seats
 
-One session is one conversation. It cannot see another session's conversation, and the
-ways the apps offer to message a session do not reach every kind of session. A session is
-also replaced now and then, and its id goes with it. The board add-on (`addons/board/`)
-is reachable from every place it is connected, so a message goes to a **seat** there, by
-name, and whoever sits in the seat next reads it.
+One session is one conversation. It cannot see another session's conversation. In the
+author's own setup, as of 2026-12-05, the apps' ways to message a session did not reach
+every session. A session is also replaced now and then, and its id goes with it. The board
+add-on (this folder) is reachable from every place it is connected, so a message goes to a
+**seat** there, by name, and whoever sits in the seat next reads it.
 
 ## The seats
 
 Edit this table to match the sessions you run. A new seat is the human's word and a row
-here.
+here. Where the human's start prompt names a seat this table lacks, the prompt governs.
 
 | Seat | Who sits in it | Where it runs |
 |---|---|---|
@@ -60,7 +60,7 @@ letter. The add-on refuses `operator`, `human`, `owner`, `admin`, `system` and `
 
 Whether sending seat mail and writing the board need an ask each time is `CLAUDE.md`'s to
 say. As this kit ships, the human gives that yes once per session, in the start prompt
-(`TEAM.md`, "Start prompts").
+(`TEAM.md`, "Start prompts"). Closing a board item stays the human's call either way.
 
 ## What each seat does
 
@@ -78,10 +78,12 @@ say. As this kit ships, the human gives that yes once per session, in the start 
 - A decision or an act only the human can make goes in their lane as one question with
   your recommendation. Bring those one at a time (`graphs/grill.md`). When they ask what
   is waiting on them, answer with one numbered list, oldest first.
-- Work that needs their computer goes to the desk by seat mail. A pull request you opened
-  goes to the reviewer by seat mail, with its link and the commit to review.
+- Work that needs their computer goes to the desk by seat mail.
+- A pull request you opened goes to the `reviewer` seat by seat mail, with its link and
+  the commit to review, if `seat_list` shows that seat. With no reviewer seat, tell the
+  human it is ready for their read.
 - You see your own pull request through: you repair what the reviewer or the human blocks
-  on. No other session repairs it.
+  on, and push each repair on the human's yes.
 - Closing a board item is the human's call (`CLAUDE.md`, Memory). List what looks done and
   ask.
 
@@ -96,8 +98,9 @@ say. As this kit ships, the human gives that yes once per session, in the start 
 **`reviewer`**
 
 - You never review work your own session wrote.
-- Mail that names a pull request and a commit is a review order. Review that commit:
-  `senior-engineer` for code, `adversarial-reviewer` for documents (`.claude/agents/`).
+- Mail that names a pull request and a commit asks for a review. Reviewing is reading, so
+  do it: `senior-engineer` for code, `adversarial-reviewer` for documents
+  (`.claude/agents/`), at the commit the mail names.
 - Answer by seat mail: APPROVE or BLOCK first, the commit you reviewed, then each finding
   with its file and line, and what you did not check. An approval covers that commit only.
 - You never merge, never mark a pull request ready, and never push to the author's
