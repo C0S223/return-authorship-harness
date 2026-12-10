@@ -69,7 +69,8 @@ cannot hold a seat.
   request header, and that connectors added there are available to cloud sessions, to
   Claude Code signed in with the same account, and to the phone app. **Not tested here
   with this add-on.** Tell them first what it means: the key then lives in their claude.ai
-  account, and every chat and session on that account can read and write the whole board.
+  account, and every chat or session there that has the connector can read and write the
+  whole board.
   **STOP**: they add a custom connector themselves. The address is
   `https://<their-project-ref>.supabase.co/functions/v1/board-mcp`. The header is
   `x-board-key` with the board key as its value, or `Authorization` with `Bearer`, a
@@ -115,7 +116,8 @@ That session checks its own connection: its first act is `seat_list`. If it says
 board tools, the connector from step 2 did not reach it. Stop there; do not work around
 it. Tell them the fallback: until a connector reaches their cloud sessions, the chief of
 staff and the reviewer can run as Claude Code sessions on this computer, each in its own
-copy of the repository, with the same prompts.
+copy of the repository, with the board connected there too (`--scope user` in step 2
+covers every copy), and with the same prompts. This fallback has not been tried.
 
 Ask them to come back when the chief of staff says it is seated and has written to the
 desk.

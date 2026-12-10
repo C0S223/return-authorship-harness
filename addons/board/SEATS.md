@@ -16,7 +16,7 @@ add-on (this folder) is reachable from every place it is connected, so a message
 ## The seats
 
 Edit this table to match the sessions you run. A new seat is the human's word and a row
-here. Where the human's start prompt names a seat this table lacks, the prompt governs.
+here. The row follows by pull request; until it does, the human's start prompt governs.
 
 | Seat | Who sits in it | Where it runs |
 |---|---|---|
