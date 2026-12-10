@@ -200,7 +200,10 @@ Tell them, in a few lines:
 - **Codex.** If they added `.codex/config.toml`, follow the kit's `CODEX-SETUP.md` steps 3
   and 4 with them.
 - **The rest of the kit**: the other skills and helpers, `graphs/grill.md`, the board
-  add-on and `ONBOARDING.md`'s tour are in the kit's folder. A tour step that names a file
-  the project does not have does not apply.
+  add-on, `TEAM.md` (several sessions working through the board's seats) and
+  `ONBOARDING.md`'s tour are in the kit's folder. A tour step that names a file
+  the project does not have does not apply. `TEAM.md` assumes the kit's own tree: its
+  start prompts point at `addons/board/SEATS.md`, which this did not copy. Copying the
+  board add-on in is a further step, on their yes.
 
 Then ask what confused them or broke, and point them to the kit's `README.md`, Feedback.

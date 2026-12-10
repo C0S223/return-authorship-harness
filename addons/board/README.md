@@ -13,7 +13,8 @@ Nothing in this kit needs it. `SETUP.md` step 6 offers it.
   bad argument, when nothing was written; or an error when the state is unknown. A released claim is deleted; one released as done is kept.
 - **Seats.** Named positions (say `reviewer`) that sessions occupy one after another,
   with a mailbox addressed to the seat. Nothing wakes a session: it reads its inbox
-  when it calls `seat_inbox`.
+  when it calls `seat_inbox`. `TEAM.md`, at the top of this kit, and `SEATS.md` in this
+  folder show one way to use them.
 - **Retro.** `board_unfiled` lists closed items that no periodic review has looked at
   yet, and `board_file` marks one as looked at.
 
@@ -37,6 +38,7 @@ Nothing in this kit needs it. `SETUP.md` step 6 offers it.
 | `supabase/migrations/*.sql` | The tables and functions, applied in filename order |
 | `supabase/functions/board-mcp/` | An MCP server, run as a Supabase Edge Function |
 | `tests/check_privileges.sql` | A check, run after the migrations, that `anon`, `authenticated` and `PUBLIC` reach nothing |
+| `SEATS.md` | The rules for sessions that hold a seat, read with `TEAM.md` at the top of this kit |
 
 The tables are private: `anon`, `authenticated` and `PUBLIC` get nothing, and only
 `service_role` (the edge function's key) can call the functions.
