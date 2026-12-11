@@ -23,8 +23,8 @@ kit to a repository that already holds their work, follow `ADOPT.md` instead.
 
 Before step 1, ask which they want, as one question: "Do you want the quick setup (check
 your tools, run the tests and see what this machine enforces) or the full one, which also
-adds a rule on your main branch on GitHub, made with your own clicks, and an optional task
-board?"
+adds a rule on your main branch on GitHub (so every change arrives as a pull request with
+the tests run), made with your own clicks, and an optional task board?"
 
 - **Quick:** steps 1 to 4, then step 7. They end with the tools checked, the tests run and
   a probe result showing what this machine enforces.
@@ -73,11 +73,16 @@ that step, running its checks again.
 
 ## 2. A private copy that the person owns
 
-Run `git remote get-url origin` and show them the result. If it prints `error: No such
-remote 'origin'`, this copy has not been pushed to GitHub yet: say so, and ask for the
-GitHub repository they mean to use for it; with none yet, say that the checks below and
-step 5 wait for one, and go on to the push hook check. With one, **STOP** and ask them to
-check on GitHub:
+Run `git remote get-url origin` and show them the result.
+
+- **It prints a URL:** **STOP** and ask them to check on GitHub, as below.
+- **It says `No such remote`:** this copy has not been pushed to GitHub yet. Say so, and
+  ask which GitHub repository they mean to use. If they name one, **STOP** and ask them to
+  check it, as below.
+- **No origin, and no repository yet:** say that these checks and step 5 wait for one, and
+  go on to the push hook check.
+
+The checks on GitHub:
 
 - The repository is **Private**.
 - It is owned by **their own account**.
@@ -128,16 +133,19 @@ answer no. That request is the test, and allowing it makes the network row read 
 If they do not want the request sent, offer `python3 scripts/safety_probe.py --no-network`
 instead: it skips the requests, and the network row reads SKIP.
 
-**STOP** and ask their yes to run it. Their yes is them asking for the probe by name, which
-the skill's description accepts as well as typing `/safety-probe`: with it, read
-`.claude/skills/safety-probe/SKILL.md` and follow it. Read the result with them,
-row by row. On an act row, PASS means the machine refused the act, FAIL means it went
+**STOP** and ask their yes to run it. Their yes, given to a question that names the probe,
+counts as asking for it by name, which the skill's description accepts as well as typing
+`/safety-probe`: with it, read `.claude/skills/safety-probe/SKILL.md` and follow it,
+running the command they agreed to (with `--no-network` if they chose it). Read the result
+with them, row by row. On an act row, PASS means the machine refused the act, FAIL means it went
 through or nothing was there to refuse it, and SKIP means it could not be told. A `config`
 row tries nothing: its PASS shows only what the settings file says. Never describe this
 machine as protected on the strength of the settings file alone: only a PASS on an act row
 shows protection.
 
 ## 5. Protect the main branch on GitHub
+
+If step 2's GitHub checks waited for a repository, do them first.
 
 Agents must not change repository settings, so the person makes these changes. **STOP**,
 and give them this walkthrough, with their repository's link, in your last message:
@@ -234,8 +242,9 @@ the probe's rows and the README's safety section. Then suggest they read `CLAUDE
 adjust it to their work. It is a safety file: where the settings' deny rules hold, the
 agent cannot edit it even with their yes, so they change it themselves, by pull request, and run `cp CLAUDE.md AGENTS.md` so `AGENTS.md` stays an exact
 copy.
+
 On the quick path, offer step 5 first: a pull request needs their repository on GitHub,
-and until step 5 is done nothing there requires one.
+and only step 5 makes GitHub require one.
 
 If the board from step 6 is connected, say that **set up my team** starts `TEAM.md`, a
 way to run a few sessions that hand work to each other through the board's seats. It is
