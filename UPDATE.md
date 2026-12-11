@@ -156,15 +156,22 @@ prints both lists:
 
     { git show <old>:ADOPT.md; git show <new>:ADOPT.md; } | awk '/^```copy-list/{f=1;next} /^```/{f=0} f' | sort -u | grep -v -x README.md
 
-A path on the new list only is a file the adoption would now add: it goes to them as in
-`ADOPT.md` steps 2 and 3, apart from the lists below.
+A path on the new list only is a file the adoption would now add. In an adopted project,
+this prints those that `HEAD` does not have, the **New to the copy list**:
+
+    comm -13 <(git show <old>:ADOPT.md | awk '/^```copy-list/{f=1;next} /^```/{f=0} f' | sort -u) <(git show <new>:ADOPT.md | awk '/^```copy-list/{f=1;next} /^```/{f=0} f' | sort -u) | while read -r f; do git cat-file -e HEAD:"$f" 2>/dev/null || echo "$f"; done
+
+Each goes on the take list as an `A` path, or on the protected list on a protected path, and
+on no other list, whatever the commands below print for it: they never had it, so it is not
+one they deleted.
 
 List what the kit changed (in an adopted project, add `README.md` after `<kit paths>` here
 only: its changes go to `HARNESS.md`):
 
     git diff --no-renames --name-status <old> <new> -- <kit paths>
 
-If it prints nothing, the copy already has the new kit's files: tell them, and stop here.
+If it prints nothing and nothing is new to the copy list, the copy already has the new kit's
+files: tell them, and stop here.
 They may switch back to their branch and delete `kit-update` (`git switch <their branch>`,
 then `git branch -d kit-update`).
 
@@ -188,7 +195,8 @@ Sort the kit's changes into these lists and show them:
 - **Protected, theirs to apply:** changed by the kit only, on a protected path.
 - **Read three ways:** changed by both (`M` in the first command and `M` in the second), or a file
   of theirs sits where the kit adds one (`A` in the second command, or any path from the third). In
-  an adopted project, also `HARNESS.md` whenever the kit changed `README.md`.
+  an adopted project, also `HARNESS.md` whenever the kit changed `README.md`. The `README.md`
+  line itself goes on no list: their `README.md` is their own.
 - **Removed by the kit, changed by them** (`D` in the first command, `M` in the second): kept by
   default. Say the kit no longer has it;
   whether it stays is theirs.
@@ -276,7 +284,7 @@ or not yet applied, is the first place to look.
 Stage each path by name, leaving out the paths step 6 removed with `git rm` (those are
 staged already, and `git add` fails on them):
 
-    git add -- <each path on the three-way list, each A and M path of step 6, and AGENTS.md if step 6 copied it>
+    git add -- <each path on the three-way list, each A and M path of step 6 (new to the copy list included), and AGENTS.md if step 6 copied it>
     git diff --cached --stat
     git commit -m "Update kit files to <new, first 7 characters>" -m "Kit-Commit: <new>"
 
