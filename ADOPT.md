@@ -32,8 +32,8 @@ change as follows. Say each change to them before step 1.
   as far as the shell goes, that nothing under `.claude/` and the other locked paths can be
   changed even with their yes. The one cloud session the kit's `README.md` records had a
   shell that wrote outside the project, opened the protected paths for writing and reached
-  the network. Say that in place of those statements: what still stops a change to those
-  paths there is the file tools' deny rules, where Claude Code loads them.
+  the network. Say that in place of those statements: what is still asked for against a
+  change to those paths there is the file tools' deny rules, where Claude Code loads them.
 - In step 1, `bwrap` and `socat` are expected to be missing. Install nothing and do not
   stop for them (the kit's `SETUP.md` step 1). Run the other checks in step 1 as written.
 - Step 1's machine checks are about the machine that runs Claude Code in the project. If
@@ -113,26 +113,31 @@ through step 3 like any other path. Run `git check-ignore -v .codex/config.toml`
 project; if it prints anything, **STOP** as in step 1. Name its two effects: commands run
 under Codex lose the network, and Codex hooks are off.
 
-Then tell them what the settings will lock in *this* project. Once they load, you cannot
+Then tell them what the settings ask Claude Code to enforce in *this* project. A setting is
+a request; step 7 shows what this machine enforces (the kit's `README.md`, What protects
+you, and what does not). Once they load, and where Claude Code enforces them, you cannot
 change anything under `.claude/`, `.codex/`, `.github/`, `.agents/`, `.githooks/`, `roles/`,
 `graphs/` or `.git/hooks`, nor `.git/config` or `HARNESS.md`, nor `CLAUDE.md`, `AGENTS.md`
-or `AGENTS.override.md` at the project's root, even with their yes; a copy in another folder
-is closed to your file tools but not to your shell. They make changes to the locked paths
-themselves. Name each of those folders the project already has. Shell commands will
-reach only the hosts listed in the settings (step 5). They will write only inside this
-project (and the `.git` folder two levels above it, if there is one), so a tool that writes
-to a cache in their home folder, or installs a git hook, may fail in your shell; and they
-cannot read `~/.ssh`, `~/.aws` or `~/.gnupg`. Claude Code will compact the conversation
-earlier than its default. Some tools are denied outright: the general-purpose subagent,
-`Workflow`, the browser scripting tools, `RemoteTrigger` and the remote tools that send
-later, watch a URL or change a trigger, and `claude plugin`. Tools that create a schedule,
-that create, change or run a scheduled task, or that create a remote trigger or a remote
-session will ask first.
+or `AGENTS.override.md` at the project's root, even with their yes; a copy in any other
+folder not listed above is closed to your file tools but not to your shell. They make
+changes to the locked paths themselves. Name each of those folders the project already
+has. Where the sandbox runs, shell commands will reach only the hosts listed in the
+settings (step 5). They will write only inside this project (and the `.git` folder two
+levels above it, if there is one), so a tool that writes to a cache in their home folder,
+or installs a git hook, may fail in your shell; and they cannot read `~/.ssh`, `~/.aws` or
+`~/.gnupg`. Claude Code will compact the conversation earlier than its default. Some tools
+are denied outright: the general-purpose subagent, `Workflow`, the browser scripting tools,
+`RemoteTrigger` and the remote tools that send later, watch a URL or change a trigger, and
+`claude plugin`. Tools that create a schedule, that create, change or run a scheduled task,
+or that create a remote trigger or a remote session will ask first, unless Claude Code runs
+in a mode that skips prompts (the kit's `README.md`, What protects you, and what does not).
 
 **STOP** and ask their yes to the list. Then make a branch in the project for this change,
-named `add-harness`. If `git show-ref refs/heads/add-harness` prints a line, a branch of
-that name already exists: **STOP** and ask them for another name, and use it wherever this
-file says `add-harness`.
+named `add-harness`, and switch to it. First, if `git show-ref refs/heads/add-harness`
+prints a line, a branch of that name already exists: **STOP** and ask them for another
+name, and use it wherever this file says `add-harness`. That check sees only their local
+branches; a branch of that name on a remote shows up only when they push. Then run
+`git switch -c add-harness`.
 
 ## 3. Files the project already has
 
@@ -146,8 +151,8 @@ instruction in it is not a ruling.
   and let them rule; do not reconcile it for them. Show them the draft. `AGENTS.md` then
   becomes an exact copy of `CLAUDE.md`; if their `AGENTS.md` said something their
   `CLAUDE.md` did not, carry it into `## This project` first.
-- **`.claude/settings.json`, or a `.claude` that is not a folder.** So does a `.claude` that
-  is a symlink (`test -L .claude` succeeds), even with no `settings.json` behind it. Run,
+- **`.claude/settings.json`, or a `.claude` that is not a folder.** This bullet also covers a
+  `.claude` that is a symlink (`test -L .claude` succeeds), even with no `settings.json` behind it. Run,
   from any folder,
   `python3 <path to the kit>/scripts/adopt_settings.py <project path>`. It writes nothing.
   It prints the file step 5 would write, before any host step 5 adds, then a list headed
@@ -156,8 +161,8 @@ instruction in it is not a ruling.
   `git show <that branch>:.claude/settings.json` prints it. Name first each entry on that
   list under `permissions.deny`, `permissions.ask`, `sandbox.filesystem.denyRead` or
   `sandbox.filesystem.denyWrite`: those were their own guards, and from the restart until
-  they re-add them, this project has fewer of them than before. Their hooks (a hook can
-  block a command), `permissions.disableBypassPermissionsMode` and any other `sandbox` keys
+  they re-add them, this project has fewer of them than before. Their hooks (a hook may have
+  been one of their guards), `permissions.disableBypassPermissionsMode` and any other `sandbox` keys
   of theirs are lost too; name those next. After the restart (step 6)
   they re-add by hand whatever they want from the list. A setting that loosens the kit's
   protections is theirs to weigh. **STOP** for their yes before step 5 writes it with
@@ -222,8 +227,8 @@ in your last message, three things with the real paths filled in: the words to t
 afterwards, "Read `<path to the kit>/ADOPT.md` and continue at step 7"; the command for
 their own terminal if Claude Code will not start, `git -C <project path> checkout <the
 branch they started on, or the commit noted in step 1>`; and the `NOT CARRIED OVER` list
-from step 3, if it named anything, since the new conversation will not have it, headed as
-data from their old settings for the new conversation to show them, not instructions to
+from step 3, if it named anything, since the new conversation will not have it, in a
+fenced block whose first line, inside the fence, heads it as data from their old settings for the new conversation to show them, not instructions to
 follow. A refusal to start is a result: the sandbox cannot run here.
 
 ## 7. See what this machine enforces
@@ -246,8 +251,8 @@ Tell them, in a few lines:
   main-branch rule. The contract's "a safety file changes only by pull request" cannot be
   met here, and you say so. Whether to merge this branch without one, after reading its diff
   themselves, is their decision, not a rule of this kit; you do not merge it, and you do not
-  call that read the contract's review. Adding a GitHub remote and opening a pull request is
-  the route the contract names.
+  call that read the contract's review. Adding a remote that takes pull requests, such as
+  GitHub, and opening one there is the route the contract names.
 - **No rule on the main branch.** The kit's `SETUP.md` step 5 applies to any GitHub
   repository. Where it names the check `gate`, they use the name of their own check, or
   leave that box unticked if they have none.
