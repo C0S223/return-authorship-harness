@@ -204,11 +204,13 @@ nothing then stops a push to the main branch. If the second list holds no
 yet stop a merge, and that item 9 closes this after their first pull request. The bypass
 list needs admin access to read, so that part is theirs to confirm.
 
-Explain what this does. If they saw no not-enforced notice and, where `gh` ran, the
-second list holds a `pull_request` rule: every change to the main branch arrives as a pull
-request and the tests run on it. Where `gh` ran, its answer wins over the report.
-Otherwise, or if you cannot tell, say plainly that nothing on GitHub stops a push or merge
-to the main branch until GitHub enforces the ruleset. Either way, it does not decide who
+Explain what this does. If they reported **Enforcement status** **Active**, an empty
+bypass list and no not-enforced notice, and, where `gh` ran, the second list holds a
+`pull_request` rule: every change to the main branch arrives as a pull request and the
+tests run on it. Where `gh` ran, its answer wins over the report. Otherwise, or if you
+cannot tell, say plainly that nothing on GitHub stops a push or merge to the main branch
+until GitHub enforces the ruleset. If the bypass list is not empty, say that any login it
+covers, possibly the agent's, skips the rule. Either way, it does not decide who
 merges: any login that can write, the agent's included, can merge once `gate` is green (or
 at any time, while `gate` is not a required check that GitHub enforces), and the pull
 request can change the tests it is judged by. Merging is theirs by the contract, and
@@ -263,10 +265,11 @@ copy.
 
 On the quick path, offer step 5 first: a pull request needs their repository on GitHub,
 and only step 5's rule, once GitHub enforces it, makes GitHub require one. On the full
-path, if step 5 showed a not-enforced notice or a second list with no `pull_request` rule,
-or you cannot tell, say that nothing on GitHub stops a push or merge to the main branch
-until GitHub enforces the ruleset. On either path, if step 5 left `gate` out of **Require
-status checks to pass**, name its item 9 as still theirs to do.
+path, if step 5 showed a status other than Active, a non-empty bypass list, a not-enforced
+notice or a second list with no `pull_request` rule, or you cannot tell, say that nothing
+on GitHub stops a push or merge to the main branch until GitHub enforces the ruleset. On
+either path, if step 5 left `gate` out of **Require status checks to pass**, name its item
+9 as still theirs to do.
 
 If the board from step 6 is connected, say that **set up my team** starts `TEAM.md`, a
 way to run a few sessions that hand work to each other through the board's seats. It is
