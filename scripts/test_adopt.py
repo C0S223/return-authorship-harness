@@ -304,7 +304,7 @@ class Adopt(unittest.TestCase):
         self.assertEqual(destinations - named, set())
 
     def test_the_guide_says_what_to_do_in_a_cloud_session(self):
-        section = GUIDE.split("\n## In a cloud session\n")[1].split("\n## ")[0]
+        section = " ".join(GUIDE.split("\n## In a cloud session\n")[1].split("\n## ")[0].split())
         self.assertIn("`SETUP.md` step 1", section)
         self.assertIn("Install nothing", section)
         self.assertIn("(`README.md`, What protects you, and what does not)", section)

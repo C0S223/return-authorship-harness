@@ -16,6 +16,31 @@ with their work, then open this file from its new place.
 Say at the start that this path is newer than the template path and has had less use, and
 ask them to report what confuses them or breaks (the kit's `README.md`, Feedback).
 
+## In a cloud session
+
+If you are running in a cloud session rather than on their own computer, the steps below
+change as follows. Say each change to them before step 1.
+
+- The settings do not contain the shell there. The kit's safety table says a cloud
+  session's shell is not contained inside the container, and that Claude Code does not
+  enforce the settings' `sandbox.filesystem` or `sandbox.network` rules there; the deny
+  rules and prompts apply where Claude Code loads them (`README.md`, What protects you, and
+  what does not). Their own files are not in the container; treat anything put in it as
+  readable by the agent.
+- In step 1, `bwrap` and `socat` are expected to be missing. Install nothing and do not
+  stop for them (the kit's `SETUP.md` step 1). Run the other checks in step 1 as written.
+- Step 1's machine checks are about the machine that runs Claude Code in the project. If
+  they will also open the project on their own computer, those checks apply there too: on
+  native Windows, or on Linux or WSL2 without `bubblewrap` and `socat`, the settings ask
+  Claude Code not to start.
+- Step 7's probe shows what the container enforces, not what their own computer does.
+- The branch is only in the container until it is pushed, and pushing asks first
+  (`CLAUDE.md`, Ask first). Whether a branch that is not pushed outlasts the session, and
+  how step 6's restart works in a cloud session, are not verified here: say so before
+  step 6.
+- If the kit's folder is not in the container, outside the project, **STOP**: how it gets
+  there is not covered here.
+
 ## 1. Check that this machine can run it
 
 The kit's settings ask Claude Code to refuse to start where its sandbox cannot run. Once
@@ -39,6 +64,9 @@ they are in the project, that applies to the project.
   If it prints anything, **STOP**:
   those files would not be committed, and switching back would not remove them. They
   decide whether to change their `.gitignore` first.
+- Run the same check on the other nine paths of step 2's list, and **STOP** the same way if
+  it prints anything:
+  `git check-ignore -v .claude/hooks/auto-compact/resume.sh .claude/skills/safety-probe/SKILL.md .claude/agents/adversarial-reviewer.md .claude/agents/senior-engineer.md roles/senior-engineer.md scripts/safety_probe.py docs/auto-compact-runbook.md docs/conventions/handoff-read-side.md handoffs/auto/.gitkeep`.
 
 Note the branch they are on (`git branch --show-current`; if it prints nothing, note
 `git rev-parse HEAD` and use that in step 6).
