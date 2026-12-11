@@ -10,8 +10,10 @@ own edits for them: every file that both they and the kit changed is read with t
 
 ## Which kind of copy this is
 
-Run `ls HARNESS.md SETUP.md` in the copy. One of the two is always missing, so it prints an
-error for that one and exits 2: that is expected.
+Run `ls HARNESS.md SETUP.md` in the copy. Usually one of the two is missing, so it prints an
+error for that one and exits 2: that is expected. If both are there, or neither, **STOP**:
+ask them whether the copy was made with **Use this template** or by `ADOPT.md`, and go on
+as that kind.
 
 - **A template copy** has `SETUP.md` and no `HARNESS.md`. It was made with **Use this
   template** (`README.md`, Get started), so it holds the kit's whole tree and shares no git
@@ -74,7 +76,9 @@ Run `git status --short` in the copy. A line not starting `??` is a change of th
 is not committed: **STOP**, they commit or set it aside first, so the update can be read,
 and undone, by itself. Lines starting `??` are files git does not track; they may stay
 (step 4 checks that none sits where the kit adds a file). Note them for step 7. Then note
-the branch they are on, and make the update's branch:
+the branch they are on, and make the update's branch. If `git branch --list kit-update`
+prints a line, an earlier update left it: use `kit-update-2` (or the next free number)
+here and wherever this guide says `kit-update`.
 
     git branch --show-current
     git switch -c kit-update
@@ -125,14 +129,14 @@ lines that differ (added and removed). It is never 0: `ADOPT.md` steps 3 to 5 ed
 `.codex/config.toml`, add it after `handoffs/auto/.gitkeep`:
 
     git log --diff-filter=A --format=%H -1 -- HARNESS.md
-    for c in $(git rev-list --before="$(git log -1 --format=%cI <that commit>)" kit/main); do echo "$( { git diff --numstat $c <that commit> -- CLAUDE.md AGENTS.md .claude/settings.json .claude/hooks/auto-compact/check.sh .claude/hooks/auto-compact/resume.sh .claude/skills/safety-probe/SKILL.md .claude/agents/adversarial-reviewer.md .claude/agents/senior-engineer.md roles/senior-engineer.md scripts/safety_probe.py docs/auto-compact-runbook.md docs/conventions/handoff-read-side.md handoffs/auto/.gitkeep; git diff --numstat $c:README.md <that commit>:HARNESS.md; } | awk '{n+=$1+$2} END {print n+0}') $c"; done | sort -s -n -k1,1 | head -3
+    for c in $(git rev-list --before="$(git log -1 --format=%cI <that commit>)" kit/main); do echo "$( { git diff --numstat $c <that commit> -- CLAUDE.md AGENTS.md .claude/settings.json .claude/hooks/auto-compact/check.sh .claude/hooks/auto-compact/resume.sh .claude/skills/safety-probe/SKILL.md .claude/agents/adversarial-reviewer.md .claude/agents/senior-engineer.md roles/senior-engineer.md scripts/safety_probe.py docs/auto-compact-runbook.md docs/conventions/handoff-read-side.md handoffs/auto/.gitkeep; git diff --numstat $c:README.md <that commit>:HARNESS.md; } | awk '{n+=$1+$2} END {print n+0}') $c"; done | sort -s -n -k1,1 | awk 'NR==1{m=$1} $1==m'
 
 The first line's commit is `<old>`: the newest of those with the fewest differing lines.
-Many kit commits can tie, because most kit commits leave these files alone. If the first
-two lines tie, run `git diff --quiet <first> <second> -- <the paths above> README.md`: if
-it exits 0, the two hold the same files and either gives the same step 4, so use the
-first. If it exits 1, name the tied commits and their dates and **STOP** for them to
-confirm `<old>`.
+It prints every commit that ties for the fewest, and many can tie, because most kit
+commits leave these files alone. If it prints more than one line, run
+`git diff --quiet <first> <other> -- <the paths above> README.md` for each other line: if
+every one exits 0, they hold the same files, so use the first as `<old>`. If any exits 1,
+name the tied commits and their dates and **STOP** for them to confirm `<old>`.
 
 Tell them both commits, with `git log -1 --format='%h %cs %s' <old>`. Any of their files
 that differs from `<old>` will count as theirs in step 4 and be read with them, never
@@ -199,8 +203,8 @@ For each path on the three-way list, show them what the kit changed and what the
 Then draft a merge in `tmp/kit-update/`. The kit's `.gitignore` ignores `tmp/`; in an
 adopted project, first run `ls -d tmp` (if it prints `tmp`, the folder is theirs) and
 `git check-ignore tmp/x`, and if that prints nothing, remove `tmp/kit-update/` after step
-8, and `tmp/` only if step 5 created it. One folder per path keeps each draft for step 6.
-Where the path did not exist at `<old>`, make `old` an empty file instead
+8 as step 8 says, and `tmp/` only if step 5 created it. One folder per path keeps each
+draft for step 6. Where the path did not exist at `<old>`, make `old` an empty file instead
 (`: > tmp/kit-update/<path>/old`). Where the path is a file git does not track, run
 `cp <path> tmp/kit-update/<path>/theirs` right after the `mkdir`, and tell them git cannot
 bring that file back:
@@ -273,10 +277,11 @@ If `git diff --cached --stat` prints nothing, every change was kept as theirs an
 nothing to commit: say so, and that the next update starts again at step 3's search.
 
 The `Kit-Commit:` line is what step 3 finds next time; if the pull request is squash-merged,
-keep that line in the merged message. Remove `tmp/kit-update/` (if a `theirs` copy is in
-it, tell them first). Pushing the branch and opening the pull request ask first
-(`CLAUDE.md`, Ask first); if a safety file changed, the description says so in its first
-line (`CLAUDE.md`, Git). Merging it is theirs.
+keep that line in the merged message. Remove `tmp/kit-update/`. If a `theirs` copy is in
+it, ask their yes first, and if they say no, leave that copy where it is and tell them its
+path. Pushing the branch and opening the pull request ask first (`CLAUDE.md`, Ask first);
+if a safety file changed, the description says so in its first line (`CLAUDE.md`, Git).
+Merging it is theirs.
 
 ## 9. If the settings or the probe changed
 
@@ -308,11 +313,13 @@ them. A FAIL is reported as a FAIL, and nothing is fixed on the spot (`SKILL.md`
   with step 6's diff shown and nothing applied, on a copy made from `36b1bcb`. In the
   first, the kit clone's own `main` was stale, so the fetch named its `origin/main` by
   refspec instead of step 2's `git fetch kit`. In the second, step 5 ran with one draft
-  folder, not one per path. After its first review, steps 1 to 8 were run as written on
-  two more copies, each brought to a scratch kit commit that joins this guide to the kit's
-  main of 2026-12-10, fetched with `git fetch kit` from a local clone whose `main` was
-  current: a template copy made from `aa763e5`, and a project adopted by `ADOPT.md` at
-  `b0a5584`. Step 9's restart and probe were not run. The sessions that ran it had not
-  loaded the copy's settings, so no refusal was seen, and the person's commands were run
-  by the session in their place. A copy made on GitHub has not been updated with it. Ask
-  them to report what confuses them or breaks (`README.md`, Feedback).
+  folder, not one per path. After its first review, steps 1 to 8 of a draft of this text,
+  with the two gaps that run found since fixed, were run on two more copies, with every
+  ruling at a **STOP** assumed and no person present, each brought to a scratch kit commit
+  that joins that draft to the kit's main of 2026-12-10, fetched with `git fetch kit` from
+  a local clone whose `main` was current: a template copy made from `aa763e5`, and a
+  project adopted by `ADOPT.md` at `b0a5584`. Step 9's restart and probe were not run.
+  The sessions that ran it had not loaded the copy's settings, so no refusal was seen, and
+  the person's commands were run by the session in their place. A copy made on GitHub has
+  not been updated with it. Ask them to report what confuses them or breaks (`README.md`,
+  Feedback).
