@@ -212,17 +212,21 @@ Explain what this does. If they reported **Enforcement status** **Active**, **Re
 pull request before merging** ticked, an empty bypass list and no not-enforced notice,
 and, where `gh` ran, the second list holds a `pull_request` rule: every change to the main
 branch arrives as a pull request and the tests run on it. Where `gh` ran, its answer wins
-over the report, and if they disagree, say so. If every answer above holds except that the
-bypass list is not empty, say instead that every change to the main branch arrives as a
-pull request except from a login the list covers, that the agent's login may be one, and
-that emptying the list closes this. In any other case, or if you cannot tell, say plainly
-that nothing on GitHub stops a push or merge to the main branch until GitHub enforces the
-ruleset with its pull-request rule ticked; if the bypass list was also not empty, say that
-a login it covers will still skip the rule after that. In every case, it does not decide
-who merges: any login that can write, the agent's included, can merge once `gate` is
-green (or at any time, while `gate` is not a required check that GitHub enforces), and the
-pull request can change the tests it is judged by. Merging is theirs by the contract, and
-nothing but the contract holds the agent to that.
+over the report, and if the two disagree, say so. If every answer above holds except that
+the bypass list is not empty, say instead that every change to the main branch arrives as
+a pull request except from a login the list covers, that the agent's login may be one,
+and that emptying the list closes this. In any other case, or if you cannot tell, say
+plainly that nothing on GitHub stops a push or merge to the main branch until GitHub
+enforces the ruleset with its pull-request rule ticked; if the bypass list was also not
+empty, say that a login it covers will still skip the rule after that. If every answer
+above holds except that **Require a pull request before merging** is unticked, and `gate`
+is listed under **Require status checks to pass**, say instead that GitHub does not
+require a pull request until that box is ticked, and that a red or unfinished `gate`
+still stops a merge. In every case, it does not decide who merges: any login that can
+write, the agent's included, can merge once `gate` is green (or at any time, while `gate`
+is not a required check that GitHub enforces), and the pull request can change the tests
+it is judged by. Merging is theirs by the contract, and nothing but the contract holds
+the agent to that.
 
 ## 6. A board and a notes store (optional)
 
@@ -279,8 +283,11 @@ nothing on GitHub stops a push or merge to the main branch until GitHub enforces
 ruleset with its pull-request rule ticked; if the bypass list was also not empty, say that
 a login it covers will still skip the rule after that. If step 5 showed only a non-empty
 bypass list, say that any login it covers, possibly the agent's, skips the rule until
-they empty the list. On either path, if step 5 left `gate` out of **Require status
-checks to pass**, name its item 9 as still theirs to do.
+they empty the list. If step 5 showed only the pull-request rule unticked, with `gate`
+listed under **Require status checks to pass**, say instead that GitHub does not require
+a pull request until that box is ticked, and that a red or unfinished `gate` still stops
+a merge. On either path, if step 5 left `gate` out of **Require status checks to pass**,
+name its item 9 as still theirs to do.
 
 If the board from step 6 is connected, say that **set up my team** starts `TEAM.md`, a
 way to run a few sessions that hand work to each other through the board's seats. It is
