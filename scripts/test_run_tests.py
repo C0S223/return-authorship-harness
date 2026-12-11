@@ -486,6 +486,11 @@ def check_t1_tests_that_never_run_fail():
     triple_main = "tests/test_triple_quoted_main.py"
     other_main = "tests/test_other_name_main.py"
     nested_main = "tests/test_nested_main.py"
+    ne_main = "tests/test_not_equal_main.py"
+    file_left = "tests/test_file_left_main.py"
+    attr_left = "tests/test_attr_left_main.py"
+    chained = "tests/test_chained_main.py"
+    name_right = "tests/test_name_right_main.py"
     with_main = "tests/test_unittest_main.py"
     single_main = "tests/test_single_quote_main.py"
     script = "tests/test_script.py"
@@ -503,6 +508,16 @@ def check_t1_tests_that_never_run_fail():
                      "if __name__ == \"__other__\":\n    test_x()\n"),
         nested_main: ("def test_x():\n    assert False\n\n"
                       "def go():\n    if __name__ == \"__main__\":\n        test_x()\n"),
+        ne_main: ("def test_x():\n    assert False\n\n"
+                  "if __name__ != \"__main__\":\n    test_x()\n"),
+        file_left: ("def test_x():\n    assert False\n\n"
+                    "if __file__ == \"__main__\":\n    test_x()\n"),
+        attr_left: ("import os\n\ndef test_x():\n    assert False\n\n"
+                    "if os.name == \"__main__\":\n    test_x()\n"),
+        chained: ("def test_x():\n    assert False\n\n"
+                  "if __name__ == \"__main__\" == \"never\":\n    test_x()\n"),
+        name_right: ("OTHER = \"__other__\"\n\ndef test_x():\n    assert False\n\n"
+                     "if __name__ == OTHER:\n    test_x()\n"),
         with_main: ("import unittest\n\nclass T(unittest.TestCase):\n"
                     "    def test_x(self):\n        pass\n\n"
                     "if __name__ == \"__main__\":\n    unittest.main()\n"),
@@ -518,9 +533,11 @@ def check_t1_tests_that_never_run_fail():
     got = dict((name, status) for status, name in verdicts(out))
     assert got == {pytest_style: "FAIL", no_main: "FAIL", comment_main: "FAIL",
                    string_main: "FAIL", triple_main: "FAIL", other_main: "FAIL",
-                   nested_main: "FAIL", with_main: "PASS", single_main: "PASS",
+                   nested_main: "FAIL", ne_main: "FAIL", file_left: "FAIL",
+                   attr_left: "FAIL", chained: "FAIL", name_right: "FAIL",
+                   with_main: "PASS", single_main: "PASS",
                    script: "PASS"}, got
-    assert out.count("defines tests but runs none as a script") == 7, out
+    assert out.count("defines tests but runs none as a script") == 12, out
     assert 'if __name__ == "__main__": unittest.main()' in out, out
     print("t1 ok: a test file with no __main__ block is FAIL, with what to add")
 

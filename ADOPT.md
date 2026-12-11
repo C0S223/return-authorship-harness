@@ -111,9 +111,12 @@ helpers, or the board add-on. Step 8 says what that leaves out.
 
 Ask "Do you use Codex too?" If they do, add `.codex/config.toml` to the list, and put it
 through step 3 like any other path. Run `git check-ignore -v .codex/config.toml` in the
-project; if it prints anything, **STOP** as in step 1. Name its two effects, which it asks
-Codex for and which no probe here checks (the kit's `README.md`, Codex: asked for, not
-probed): commands run under Codex lose the network, and Codex hooks are off.
+project; if it prints anything, **STOP** as in step 1. Name what it asks Codex for, none of
+which any probe here checks (the kit's `README.md`, Codex: asked for, not probed): its own
+sandbox, which writes inside the workspace, approval on request, no network for commands
+run inside Codex's sandbox (not for web search, MCP servers, connectors, or a command they
+approve to run outside the sandbox: the kit's `CODEX-SETUP.md` step 3), and Codex hooks
+off.
 
 Then tell them what the settings ask Claude Code to enforce in *this* project. A setting is
 a request; step 7 shows what this machine enforces for the shell (the kit's `README.md`,
@@ -129,14 +132,15 @@ write only inside this project (and the `.git` folder two levels above it, if th
 so a tool that writes to a cache in their home folder, or installs a git hook, may fail in
 your shell; and they cannot read `~/.ssh`, `~/.aws` or `~/.gnupg`. The settings ask Claude
 Code to compact the conversation earlier than its default. Some tools are denied outright:
-the general-purpose subagent, `Workflow`, the browser scripting tools, `RemoteTrigger` and
-the remote tools that send later, watch a URL or change a trigger, and `claude plugin`.
-Tools that create a schedule, that create, change or run a scheduled task, or that create a
-remote trigger or a remote session will ask first, unless Claude Code runs in a mode that
-skips prompts (the kit's `README.md`, What protects you, and what does not). No setting
-covers a wake, a loop, any other sub-agent, or a session or schedule started from a shell
-command; the contract still asks first before starting another session, a schedule, a wake
-or a loop (`CLAUDE.md`, Ask first).
+the general-purpose subagent, `Workflow`, the two browser connectors' scripting and batch
+tools, `RemoteTrigger` and the remote connector's send-later, watch-url and update-trigger,
+and `claude plugin`. These tools ask first, unless Claude Code runs in a mode that skips
+prompts: `CronCreate`, the scheduled-task connector's create, update and run, and the
+remote connector's create-trigger and create-session (exact names in the settings; a tool
+of the same kind under another name is not covered) (the kit's `README.md`, What protects
+you, and what does not). No setting covers a wake, a loop, any other sub-agent, or a
+session or schedule started from a shell command; the contract still asks first before
+starting another session, a schedule, a wake or a loop (`CLAUDE.md`, Ask first).
 
 **STOP** and ask their yes to the list. If `git show-ref refs/heads/add-harness` prints a
 line, a branch of that name already exists: **STOP** and ask them for another name, and use
