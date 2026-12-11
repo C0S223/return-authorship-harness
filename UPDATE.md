@@ -11,7 +11,8 @@ own edits for them: every file that both they and the kit changed is read with t
 ## Which kind of copy this is
 
 Run `ls HARNESS.md SETUP.md` in the copy. Usually one of the two is missing, so it prints an
-error for that one and exits 2: that is expected. If both are there, or neither, **STOP**:
+error for that one and exits non-zero (2 with GNU `ls`, 1 on macOS): that is expected.
+If both are there, or neither, **STOP**:
 ask them whether the copy was made with **Use this template** or by `ADOPT.md`, and go on
 as that kind.
 
@@ -21,8 +22,10 @@ as that kind.
 - **An adopted project** has `HARNESS.md` and no `SETUP.md`. `ADOPT.md` copied in only the
   paths on its copy list (step 2 there), with the kit's `README.md` written as
   `HARNESS.md`, and `.codex/config.toml` if they use Codex. The kit's paths are the paths
-  on that list. Where this guide says `README.md`, read `HARNESS.md` there. This file is
-  not copied in: it is read from the kit's folder, as `ADOPT.md` was.
+  on that list. Where this guide cites `README.md` as a protected path or for what protects
+  them, read `HARNESS.md`. Where a command or a copy list names `README.md`, it means the
+  kit's file, and you keep it as written. This file is not copied in: it is read from the
+  kit's folder, as `ADOPT.md` was.
 
 ## Whose files are whose
 
@@ -181,10 +184,11 @@ Sort the kit's changes into these lists and show them:
 - **Take:** changed by the kit only, not protected. `A` and `M` are copied from `<new>`;
   `D` is removed (committed, so git can bring it back).
 - **Protected, theirs to apply:** changed by the kit only, on a protected path.
-- **Read three ways:** changed by both (`M` in the second command), or a file of theirs
-  sits where the kit adds one (`A` in the second command, or any path from the third). In
+- **Read three ways:** changed by both (`M` in the first command and `M` in the second), or a file
+  of theirs sits where the kit adds one (`A` in the second command, or any path from the third). In
   an adopted project, also `HARNESS.md` whenever the kit changed `README.md`.
-- **Removed by the kit, changed by them:** kept by default. Say the kit no longer has it;
+- **Removed by the kit, changed by them** (`D` in the first command, `M` in the second): kept by
+  default. Say the kit no longer has it;
   whether it stays is theirs.
 - **Deleted by them, changed by the kit:** stays deleted by default; ask whether to take
   `<new>`'s file instead. If they say take it, it moves to the take list, or the protected
@@ -267,9 +271,10 @@ or not yet applied, is the first place to look.
 
 ## 8. Commit
 
-Stage each path by name (the `git rm` lines staged theirs already) and show the result:
+Stage each path by name, leaving out the paths step 6 removed with `git rm` (those are
+staged already, and `git add` fails on them):
 
-    git add -- <each path changed in steps 5 and 6>
+    git add -- <each path changed in step 5, and each A and M path of step 6>
     git diff --cached --stat
     git commit -m "Update kit files to <new, first 7 characters>" -m "Kit-Commit: <new>"
 
