@@ -275,6 +275,47 @@ class Adopt(unittest.TestCase):
                 self.assertEqual(got.stderr.count(b"\n"), 1, got.stderr)
                 self.assertEqual(listing(kit), before, named)
 
+    def test_a_claude_entry_that_is_not_a_folder_is_refused_not_raised(self):
+        for make in ("folder is a file", "settings is a folder"):
+            with tempfile.TemporaryDirectory() as tmp:
+                proj = project(tmp)
+                if make == "folder is a file":
+                    (proj / ".claude").write_text("mine", encoding="utf-8")
+                    named = proj / ".claude"
+                else:
+                    (proj / ".claude" / "settings.json").mkdir(parents=True)
+                    named = proj / ".claude" / "settings.json"
+                before = listing(tmp)
+                dry = run([proj])
+                self.assertEqual(dry.returncode, 0, dry.stderr)
+                self.assertEqual(dry.stderr.count(b"\n"), 1, dry.stderr)
+                self.assertIn(str(named).encode(), dry.stderr)
+                got = run([proj, "--write"])
+                self.assertEqual(got.returncode, 2, (make, got.stderr))
+                self.assertEqual(got.stderr.count(b"\n"), 1, got.stderr)
+                self.assertNotIn(b"Traceback", got.stderr)
+                self.assertEqual(listing(tmp), before, make)
+
+    def test_step_1_checks_every_destination_path_against_gitignore(self):
+        named = set()
+        for command in re.findall(r"`git check-ignore -v ([^`]+)`", step(1)):
+            named.update(command.split())
+        destinations = {"HARNESS.md" if p == "README.md" else p for p in copy_list()}
+        self.assertEqual(destinations - named, set())
+
+    def test_the_guide_says_what_to_do_in_a_cloud_session(self):
+        section = GUIDE.split("\n## In a cloud session\n")[1].split("\n## ")[0]
+        self.assertIn("`SETUP.md` step 1", section)
+        self.assertIn("Install nothing", section)
+        self.assertIn("(`README.md`, What protects you, and what does not)", section)
+        setup = (ROOT / "SETUP.md").read_text(encoding="utf-8")
+        self.assertIn("**A cloud session** is expected to lack both tools. Install nothing there.",
+                      setup)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("\n## What protects you, and what does not\n", readme)
+        self.assertIn("| A cloud session | Not contained inside the container |", readme)
+        self.assertLess(GUIDE.index("\n## In a cloud session\n"), GUIDE.index("\n## 1. "))
+
 
 if __name__ == "__main__":
     unittest.main()
