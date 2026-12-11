@@ -111,8 +111,9 @@ helpers, or the board add-on. Step 8 says what that leaves out.
 
 Ask "Do you use Codex too?" If they do, add `.codex/config.toml` to the list, and put it
 through step 3 like any other path. Run `git check-ignore -v .codex/config.toml` in the
-project; if it prints anything, **STOP** as in step 1. Name its two effects: commands run
-under Codex lose the network, and Codex hooks are off.
+project; if it prints anything, **STOP** as in step 1. Name its two effects, which it asks
+Codex for and which no probe here checks (the kit's `README.md`, Codex: asked for, not
+probed): commands run under Codex lose the network, and Codex hooks are off.
 
 Then tell them what the settings ask Claude Code to enforce in *this* project. A setting is
 a request; step 7 shows what this machine enforces for the shell (the kit's `README.md`,
@@ -132,8 +133,10 @@ the general-purpose subagent, `Workflow`, the browser scripting tools, `RemoteTr
 the remote tools that send later, watch a URL or change a trigger, and `claude plugin`.
 Tools that create a schedule, that create, change or run a scheduled task, or that create a
 remote trigger or a remote session will ask first, unless Claude Code runs in a mode that
-skips prompts (the kit's `README.md`, What protects you, and what does not). No rule covers
-a wake, a loop, any other sub-agent, or a session or schedule started from a shell command.
+skips prompts (the kit's `README.md`, What protects you, and what does not). No setting
+covers a wake, a loop, any other sub-agent, or a session or schedule started from a shell
+command; the contract still asks first before starting another session, a schedule, a wake
+or a loop (`CLAUDE.md`, Ask first).
 
 **STOP** and ask their yes to the list. If `git show-ref refs/heads/add-harness` prints a
 line, a branch of that name already exists: **STOP** and ask them for another name, and use
