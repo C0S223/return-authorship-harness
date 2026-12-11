@@ -290,6 +290,8 @@ class Adopt(unittest.TestCase):
                 self.assertEqual(dry.returncode, 0, dry.stderr)
                 self.assertEqual(dry.stderr.count(b"\n"), 1, dry.stderr)
                 self.assertIn(str(named).encode(), dry.stderr)
+                if make == "settings is a folder":
+                    self.assertIn("is not a file", not_carried(dry.stdout))
                 got = run([proj, "--write"])
                 self.assertEqual(got.returncode, 2, (make, got.stderr))
                 self.assertEqual(got.stderr.count(b"\n"), 1, got.stderr)
@@ -308,6 +310,8 @@ class Adopt(unittest.TestCase):
         self.assertIn("`SETUP.md` step 1", section)
         self.assertIn("Install nothing", section)
         self.assertIn("(`README.md`, What protects you, and what does not)", section)
+        self.assertIn("In step 2, its statements about the shell do not hold", section)
+        self.assertIn("the file tools' deny rules", section)
         setup = (ROOT / "SETUP.md").read_text(encoding="utf-8")
         self.assertIn("**A cloud session** is expected to lack both tools. Install nothing there.",
                       setup)
@@ -315,6 +319,19 @@ class Adopt(unittest.TestCase):
         self.assertIn("\n## What protects you, and what does not\n", readme)
         self.assertIn("| A cloud session | Not contained inside the container |", readme)
         self.assertLess(GUIDE.index("\n## In a cloud session\n"), GUIDE.index("\n## 1. "))
+
+    def test_step_7_says_how_the_probe_skill_is_started(self):
+        skill = (ROOT / ".claude" / "skills" / "safety-probe" / "SKILL.md").read_text(
+            encoding="utf-8")
+        self.assertIn("disable-model-invocation: true", skill)
+        self.assertIn("Run only when the operator invokes /safety-probe or asks for the probe "
+                      "by name", skill)
+        self.assertIn("ask them to type `/safety-probe`, or to ask for the probe by name",
+                      step(7))
+
+    def test_step_8_says_what_a_project_with_no_remote_has(self):
+        self.assertIn("If `git remote -v` prints nothing, there is no pull request and no "
+                      "main-branch rule", step(8))
 
 
 if __name__ == "__main__":

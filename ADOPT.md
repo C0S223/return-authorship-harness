@@ -27,6 +27,13 @@ change as follows. Say each change to them before step 1.
   rules and prompts apply where Claude Code loads them (`README.md`, What protects you, and
   what does not). Their own files are not in the container; treat anything put in it as
   readable by the agent.
+- In step 2, its statements about the shell do not hold there: the hosts it reaches,
+  writing only inside the project, `~/.ssh`, `~/.aws` and `~/.gnupg` being unreadable, and,
+  as far as the shell goes, that nothing under `.claude/` and the other locked paths can be
+  changed even with their yes. The one cloud session the kit's `README.md` records had a
+  shell that wrote outside the project, opened the protected paths for writing and reached
+  the network. Say that in place of those statements: what still stops a change to those
+  paths there is the file tools' deny rules, where Claude Code loads them.
 - In step 1, `bwrap` and `socat` are expected to be missing. Install nothing and do not
   stop for them (the kit's `SETUP.md` step 1). Run the other checks in step 1 as written.
 - Step 1's machine checks are about the machine that runs Claude Code in the project. If
@@ -213,6 +220,7 @@ run here.
 Follow the kit's `SETUP.md` step 4, in the project: read them the four effects, **STOP**
 for their yes, run the probe through the `safety-probe` skill and read the rows with them.
 Never call the project protected on the strength of the settings file alone.
+The `safety-probe` skill runs only when the person invokes it or asks for it by name (its `SKILL.md`): ask them to type `/safety-probe`, or to ask for the probe by name, then read the rows with them.
 
 ## 8. What this did not add
 
@@ -220,6 +228,7 @@ Tell them, in a few lines:
 
 - **The branch is not merged.** Merging it is theirs, by pull request, whose description
   says in its first line that it adds safety files. Pushing it asks first.
+- **No remote.** If `git remote -v` prints nothing, there is no pull request and no main-branch rule: they merge the branch themselves on their own machine, and the rule needs GitHub.
 - **No rule on the main branch.** The kit's `SETUP.md` step 5 applies to any GitHub
   repository. Where it names the check `gate`, they use the name of their own check, or
   leave that box unticked if they have none.

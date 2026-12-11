@@ -86,6 +86,9 @@ def main():
               % (odd, "folder" if odd == target.parent else "file"), file=sys.stderr)
     print(text, end="")
     print("NOT CARRIED OVER")
+    if odd == target:
+        print("nothing read: their .claude/settings.json is not a file")
+        return
     if not target.is_file():
         print("nothing: the project has no .claude/settings.json")
         return
