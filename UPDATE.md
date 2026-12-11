@@ -24,8 +24,10 @@ as that kind.
   `HARNESS.md`, and `.codex/config.toml` if they use Codex. The kit's paths are the paths
   on that list. Where this guide cites `README.md` as a protected path or for what protects
   them, read `HARNESS.md`. Where a command or a copy list names `README.md`, it means the
-  kit's file, and you keep it as written. This file is not copied in: it is read from the
-  kit's folder, as `ADOPT.md` was.
+  kit's file, and you keep it as written. The sentence `ADOPT.md` step 4 adds to their
+  `CLAUDE.md` ("Where another kit file names `README.md`, it means `HARNESS.md`") is about
+  what protects them; it does not change a command here. This file is not copied in: it is
+  read from the kit's folder, as `ADOPT.md` was.
 
 ## Whose files are whose
 
@@ -274,7 +276,7 @@ or not yet applied, is the first place to look.
 Stage each path by name, leaving out the paths step 6 removed with `git rm` (those are
 staged already, and `git add` fails on them):
 
-    git add -- <each path changed in step 5, and each A and M path of step 6>
+    git add -- <each path on the three-way list, each A and M path of step 6, and AGENTS.md if step 6 copied it>
     git diff --cached --stat
     git commit -m "Update kit files to <new, first 7 characters>" -m "Kit-Commit: <new>"
 
