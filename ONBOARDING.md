@@ -26,11 +26,14 @@ Ask: "Shall I show you what protects your files, and what does not?"
 
 Explain, from `README.md`'s safety section and their own probe result if they ran one: the
 protection is the platform's sandbox and permission rules, plus the rule on their main
-branch on GitHub, if they added it and `SETUP.md` step 5 found that GitHub enforces it; if
-not, or if you cannot tell, say that a push to it may not be stopped by anything on GitHub. The
-contract is text: the agent is told to follow it, and nothing makes it. Name plainly what
-is not protected on their machine. Never call a machine protected on the strength of the
-settings file alone.
+branch on GitHub, if they added it and `SETUP.md` step 5 found **Enforcement status**
+Active, an empty bypass list and no not-enforced notice (and, where `gh` ran, a
+`pull_request` rule on the branch). If only the bypass list was not empty, say that a
+login it covers, possibly the agent's, skips the rule until they empty it. In any other
+case, or if you cannot tell, say that a push to it may not be stopped by anything on
+GitHub. The contract is text: the agent is told to follow it, and nothing makes it. Name
+plainly what is not protected on their machine. Never call a machine protected on the
+strength of the settings file alone.
 
 Ask: "Shall I show you how we make decisions together?"
 
@@ -61,12 +64,12 @@ Ask: "Shall I say what the check on a pull request means?"
 ## 5. The check on a pull request
 
 Explain: every pull request shows one check, `gate`. It runs the tests
-(`scripts/run_tests.py`, as in setup's step 3), then the hook tests again under the older
-bash a Mac ships. Green means they passed. Red means one failed: they click
-**Details** next to it to see which, and the agent says what that test checks. Red stops
-a merge only once `gate` is a required check in the rule from `SETUP.md` step 5 and GitHub
-enforces that rule; until then a red `gate` does not stop a merge. The agent never edits a test to turn it
-green.
+(`scripts/run_tests.py`, as in setup's step 3), then the hook tests again with bash set to
+behave like the older bash a Mac ships. Green means they passed. Red means one failed:
+they click **Details** next to it to see which, and the agent says what that test checks.
+Red stops a merge only once `gate` is a required check in the rule from `SETUP.md` step 5
+and GitHub enforces that rule, and then except for a login on its bypass list; until then
+a red `gate` does not stop a merge. The agent never edits a test to turn it green.
 
 Say plainly which tests those are. On a fresh copy they are the kit's own: they check the
 kit's files, not the person's code, so a green `gate` says nothing yet about what they

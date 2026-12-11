@@ -32,9 +32,10 @@ because the configuration parses.
 5. Run `python3 scripts/run_tests.py` and report every failure and skip. The config keeps
    sandboxed commands off the network: if a test fails for that reason, say so. Do not
    open the network to make it pass.
-6. For the GitHub ruleset on the main branch, follow `SETUP.md` step 5 with the person.
-   If `gh` cannot reach GitHub from the sandbox, treat it as not run: what follows rests on
-   their report.
+6. For the GitHub ruleset on the main branch, with the person, follow `SETUP.md` step 5
+   only; then return here. If `gh` cannot reach GitHub from the sandbox, treat it as not
+   run: what follows rests on their report.
 
 Finish with what was actually observed: the effective sandbox mode, approval policy and
-network setting, and the test result. Name anything not checked.
+network setting, the test result, and step 5's conclusion on the ruleset: enforced, only
+the bypass list not empty, or not enforced or unknown. Name anything not checked.

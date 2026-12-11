@@ -23,9 +23,9 @@ kit to a repository that already holds their work, follow `ADOPT.md` instead.
 
 Before step 1, ask which they want, as one question: "Do you want the quick setup (check
 your tools, run the tests and see what this machine enforces) or the full one, which also
-adds a rule on your main branch on GitHub (where GitHub enforces it, every change then
-arrives as a pull request with the tests run), made with your own clicks, and an optional
-task board?"
+adds a rule on your main branch on GitHub (where GitHub enforces it, with nobody on its
+bypass list, every change then arrives as a pull request with the tests run), made with
+your own clicks, and an optional task board?"
 
 - **Quick:** steps 1 to 4, then step 7. They end with the tools checked, the tests run and
   a probe result showing what this machine enforces.
@@ -179,13 +179,14 @@ and give them this walkthrough, with their repository's link, in your last messa
 
 Optional, and stronger where GitHub enforces the ruleset, only when the agent has its own
 login: put your own username in `.github/CODEOWNERS` and, inside the pull-request rule,
-tick **Require review from Code Owners**. Where GitHub enforces the ruleset, a change to
-the safety files then waits for your approval. `.github/CODEOWNERS` is itself a safety
-file: the person makes that change themselves, by a pull request. With one shared login
-this cannot work: GitHub does not let you approve your own pull request.
+tick **Require review from Code Owners**. Where GitHub enforces the ruleset (and the
+bypass list is empty), a change to the safety files then waits for your approval.
+`.github/CODEOWNERS` is itself a safety file: the person makes that change themselves, by
+a pull request. With one shared login this cannot work: GitHub does not let you approve
+your own pull request.
 
-Then tell me "saved", that **Enforcement status** reads **Active**, whether a not-enforced
-notice appeared, whether `gate` is listed under **Require status checks to pass**, and that
+Then tell me "saved", what **Enforcement status** reads, whether a not-enforced notice
+appeared, whether `gate` is listed under **Require status checks to pass**, and whether
 the bypass list is empty.
 
 **Read it back yourself; do not rely on their report.** This needs GitHub's `gh` tool,
@@ -270,7 +271,7 @@ and only step 5's rule, once GitHub enforces it, makes GitHub require one. On th
 path, if step 5 showed a status other than Active, a not-enforced notice or a second list
 with no `pull_request` rule, or you cannot tell, say that nothing on GitHub stops a push
 or merge to the main branch until GitHub enforces the ruleset; if it showed only a
-non-empty bypass list, say that any login on it, possibly the agent's, skips the rule
+non-empty bypass list, say that any login it covers, possibly the agent's, skips the rule
 until they empty the list. On either path, if step 5 left `gate` out of **Require status
 checks to pass**, name its item 9 as still theirs to do.
 
