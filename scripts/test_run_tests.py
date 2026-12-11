@@ -483,6 +483,7 @@ def check_t1_tests_that_never_run_fail():
     no_main = "tests/test_unittest_no_main.py"
     comment_main = "tests/test_comment_main.py"
     string_main = "tests/test_string_main.py"
+    triple_main = "tests/test_triple_quoted_main.py"
     with_main = "tests/test_unittest_main.py"
     single_main = "tests/test_single_quote_main.py"
     script = "tests/test_script.py"
@@ -493,6 +494,8 @@ def check_t1_tests_that_never_run_fail():
         comment_main: ("# run me with __main__ some day\n"
                        "def test_x():\n    assert False\n"),
         string_main: ("WHEN = 'if __name__ == \"__main__\":'\n"
+                      "def test_x():\n    assert False\n"),
+        triple_main: ('HOW = """\nif __name__ == "__main__":\n    run()\n"""\n'
                       "def test_x():\n    assert False\n"),
         with_main: ("import unittest\n\nclass T(unittest.TestCase):\n"
                     "    def test_x(self):\n        pass\n\n"
@@ -508,9 +511,9 @@ def check_t1_tests_that_never_run_fail():
     assert code == 1, "a file whose tests never run must fail the run\n%s" % out
     got = dict((name, status) for status, name in verdicts(out))
     assert got == {pytest_style: "FAIL", no_main: "FAIL", comment_main: "FAIL",
-                   string_main: "FAIL", with_main: "PASS", single_main: "PASS",
-                   script: "PASS"}, got
-    assert out.count("defines tests but runs none as a script") == 4, out
+                   string_main: "FAIL", triple_main: "FAIL", with_main: "PASS",
+                   single_main: "PASS", script: "PASS"}, got
+    assert out.count("defines tests but runs none as a script") == 5, out
     assert 'if __name__ == "__main__": unittest.main()' in out, out
     print("t1 ok: a test file with no __main__ block is FAIL, with what to add")
 
