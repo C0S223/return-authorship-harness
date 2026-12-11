@@ -157,13 +157,21 @@ prints both lists:
     { git show <old>:ADOPT.md; git show <new>:ADOPT.md; } | awk '/^```copy-list/{f=1;next} /^```/{f=0} f' | sort -u | grep -v -x README.md
 
 A path on the new list only is a file the adoption would now add. In an adopted project,
-this prints those that `HEAD` does not have, the **New to the copy list**:
+this prints each of them, the **New to the copy list**, with what is at the path now. It
+needs bash: `<( )` is bash-only, and dash rejects it:
 
-    comm -13 <(git show <old>:ADOPT.md | awk '/^```copy-list/{f=1;next} /^```/{f=0} f' | sort -u) <(git show <new>:ADOPT.md | awk '/^```copy-list/{f=1;next} /^```/{f=0} f' | sort -u) | while read -r f; do git cat-file -e HEAD:"$f" 2>/dev/null || echo "$f"; done
+    comm -13 <(git show <old>:ADOPT.md | awk '/^```copy-list/{f=1;next} /^```/{f=0} f' | sort -u) <(git show <new>:ADOPT.md | awk '/^```copy-list/{f=1;next} /^```/{f=0} f' | sort -u) | while read -r f; do if git cat-file -e HEAD:"$f" 2>/dev/null; then echo "tracked $f"; elif [ -e "$f" ]; then echo "untracked $f"; else echo "new $f"; fi; done
 
-Each goes on the take list as an `A` path, or on the protected list on a protected path, and
-on no other list, whatever the commands below print for it: they never had it, so it is not
-one they deleted.
+Each goes on one list, and on no other, whatever the commands below print for it:
+
+- `tracked`: theirs at a newly listed path. It goes on the three-way list; ask which stays
+  (`ADOPT.md` step 3).
+- `untracked`: a file git does not track, at a newly listed path. It goes on the three-way
+  list, marked as untracked; ask which stays.
+- `new`: nothing is there, so it is not one they deleted. It goes on the take list as an
+  `A` path, or on the protected list on a protected path.
+
+For a `tracked` or `untracked` path there is no base: in step 5, make `old` an empty file.
 
 List what the kit changed (in an adopted project, add `README.md` after `<kit paths>` here
 only: its changes go to `HARNESS.md`):
@@ -195,8 +203,8 @@ Sort the kit's changes into these lists and show them:
 - **Protected, theirs to apply:** changed by the kit only, on a protected path.
 - **Read three ways:** changed by both (`M` in the first command and `M` in the second), or a file
   of theirs sits where the kit adds one (`A` in the second command, or any path from the third). In
-  an adopted project, also `HARNESS.md` whenever the kit changed `README.md`. The `README.md`
-  line itself goes on no list: their `README.md` is their own.
+  an adopted project, also `HARNESS.md` whenever the kit changed `README.md`. In an adopted
+  project, the `README.md` line itself goes on no list: their `README.md` is their own.
 - **Removed by the kit, changed by them** (`D` in the first command, `M` in the second): kept by
   default. Say the kit no longer has it;
   whether it stays is theirs.
