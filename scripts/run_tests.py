@@ -219,7 +219,7 @@ def has_main_block(src):
     and runs, so its own error is what the run shows."""
     try:
         body = ast.parse(src).body
-    except (SyntaxError, ValueError):
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
         return bool(MAIN_RE.search(src))
     for node in body:
         test = node.test if isinstance(node, ast.If) else None

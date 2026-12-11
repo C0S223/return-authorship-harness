@@ -554,6 +554,19 @@ def check_t1_tests_that_never_run_fail():
                    latin1_main: "PASS"}, got
     assert out.count("defines tests but runs none as a script") == 13, out
     assert 'if __name__ == "__main__": unittest.main()' in out, out
+    # Past the parser's limits ast.parse raises RecursionError, not SyntaxError;
+    # the file must still get a FAIL verdict and its sibling its own, not exit 2.
+    deep = "tests/test_deep_chain.py"
+    sibling = "tests/test_sibling.py"
+    bodies = {deep: ("def test_x():\n    assert False\n\nX = "
+                     + " + ".join(["1"] * 10000) + "\n"),
+              sibling: TRIVIAL}
+    with tempfile.TemporaryDirectory() as tmp:
+        runner = make_root(tmp, py_suites=list(bodies), bodies=bodies)
+        code, out = run_runner(runner)
+    assert code == 1, "a file past the parser's limits must FAIL, not exit 2\n%s" % out
+    got = dict((name, status) for status, name in verdicts(out))
+    assert got == {deep: "FAIL", sibling: "PASS"}, got
     print("t1 ok: a test file with no __main__ block is FAIL, with what to add")
 
 
