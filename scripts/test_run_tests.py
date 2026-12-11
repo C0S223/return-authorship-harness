@@ -483,9 +483,28 @@ def check_t1_tests_that_never_run_fail():
     no_main = "tests/test_unittest_no_main.py"
     comment_main = "tests/test_comment_main.py"
     string_main = "tests/test_string_main.py"
+    triple_main = "tests/test_triple_quoted_main.py"
+    other_main = "tests/test_other_name_main.py"
+    nested_main = "tests/test_nested_main.py"
+    ne_main = "tests/test_not_equal_main.py"
+    file_left = "tests/test_file_left_main.py"
+    attr_left = "tests/test_attr_left_main.py"
+    chained = "tests/test_chained_main.py"
+    name_right = "tests/test_name_right_main.py"
     with_main = "tests/test_unittest_main.py"
     single_main = "tests/test_single_quote_main.py"
     script = "tests/test_script.py"
+    latin1_no_main = "tests/test_latin1_no_main.py"
+    latin1_main = "tests/test_latin1_main.py"
+    # Raw bytes: Python runs these, but they do not parse once read as UTF-8,
+    # so they pin the unparsable-source fallback in both directions.
+    latin1 = b"# -*- coding: latin-1 -*-\ncaf\xe9 = 1\n\n"
+    raw = {
+        latin1_no_main: latin1 + b"def test_x():\n    assert False\n",
+        latin1_main: (latin1 + b"import unittest\n\nclass T(unittest.TestCase):\n"
+                      b"    def test_x(self):\n        pass\n\n"
+                      b"if __name__ == \"__main__\":\n    unittest.main()\n"),
+    }
     bodies = {
         pytest_style: "def test_mine():\n    assert False\n",
         no_main: ("import unittest\n\nclass T(unittest.TestCase):\n"
@@ -494,6 +513,22 @@ def check_t1_tests_that_never_run_fail():
                        "def test_x():\n    assert False\n"),
         string_main: ("WHEN = 'if __name__ == \"__main__\":'\n"
                       "def test_x():\n    assert False\n"),
+        triple_main: ('HOW = """\nif __name__ == "__main__":\n    run()\n"""\n'
+                      "def test_x():\n    assert False\n"),
+        other_main: ("def test_x():\n    assert False\n\n"
+                     "if __name__ == \"__other__\":\n    test_x()\n"),
+        nested_main: ("def test_x():\n    assert False\n\n"
+                      "def go():\n    if __name__ == \"__main__\":\n        test_x()\n"),
+        ne_main: ("def test_x():\n    assert False\n\n"
+                  "if __name__ != \"__main__\":\n    test_x()\n"),
+        file_left: ("def test_x():\n    assert False\n\n"
+                    "if __file__ == \"__main__\":\n    test_x()\n"),
+        attr_left: ("import os\n\ndef test_x():\n    assert False\n\n"
+                    "if os.name == \"__main__\":\n    test_x()\n"),
+        chained: ("def test_x():\n    assert False\n\n"
+                  "if __name__ == \"__main__\" == \"never\":\n    test_x()\n"),
+        name_right: ("OTHER = \"__other__\"\n\ndef test_x():\n    assert False\n\n"
+                     "if __name__ == OTHER:\n    test_x()\n"),
         with_main: ("import unittest\n\nclass T(unittest.TestCase):\n"
                     "    def test_x(self):\n        pass\n\n"
                     "if __name__ == \"__main__\":\n    unittest.main()\n"),
@@ -503,15 +538,41 @@ def check_t1_tests_that_never_run_fail():
         script: TRIVIAL,
     }
     with tempfile.TemporaryDirectory() as tmp:
-        runner = make_root(tmp, py_suites=list(bodies), bodies=bodies)
+        runner = make_root(tmp, py_suites=list(bodies) + list(raw), bodies=bodies)
+        for name, data in raw.items():
+            with open(os.path.join(tmp, *name.split("/")), "wb") as fh:
+                fh.write(data)
         code, out = run_runner(runner)
     assert code == 1, "a file whose tests never run must fail the run\n%s" % out
     got = dict((name, status) for status, name in verdicts(out))
     assert got == {pytest_style: "FAIL", no_main: "FAIL", comment_main: "FAIL",
-                   string_main: "FAIL", with_main: "PASS", single_main: "PASS",
-                   script: "PASS"}, got
-    assert out.count("defines tests but runs none as a script") == 4, out
+                   string_main: "FAIL", triple_main: "FAIL", other_main: "FAIL",
+                   nested_main: "FAIL", ne_main: "FAIL", file_left: "FAIL",
+                   attr_left: "FAIL", chained: "FAIL", name_right: "FAIL",
+                   with_main: "PASS", single_main: "PASS",
+                   script: "PASS", latin1_no_main: "FAIL",
+                   latin1_main: "PASS"}, got
+    assert out.count("defines tests but runs none as a script") == 13, out
     assert 'if __name__ == "__main__": unittest.main()' in out, out
+    # Past the parser's limits ast.parse raises RecursionError, not SyntaxError;
+    # the file must still get a FAIL verdict and its sibling its own, not exit 2.
+    deep = "tests/test_deep_chain.py"
+    sibling = "tests/test_sibling.py"
+    bodies = {deep: ("def test_x():\n    assert False\n\nX = "
+                     + " + ".join(["1"] * 10000) + "\n"),
+              sibling: TRIVIAL}
+    with tempfile.TemporaryDirectory() as tmp:
+        runner = make_root(tmp, py_suites=list(bodies), bodies=bodies)
+        code, out = run_runner(runner)
+    assert code == 1, "a file past the parser's limits must FAIL, not exit 2\n%s" % out
+    got = dict((name, status) for status, name in verdicts(out))
+    assert got == {deep: "FAIL", sibling: "PASS"}, got
+    # Too deep to parse counts as no guard: a guard line inside a string must
+    # not let such a file run (python3 can run a chain ast.parse refuses).
+    src = ('def test_x():\n    assert False\n\nHOW = """\n'
+           'if __name__ == "__main__":\n"""\nX = ' + " + ".join(["1"] * 10000) + "\n")
+    assert run_tests.has_main_block(src) is False, \
+        "a too-deep file with a guard only inside a string counted as guarded"
     print("t1 ok: a test file with no __main__ block is FAIL, with what to add")
 
 

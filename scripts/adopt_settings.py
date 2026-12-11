@@ -64,11 +64,16 @@ def main():
     text = json.dumps(out, indent=2) + "\n"
     target = project / ".claude" / "settings.json"
     link = next((p for p in (target.parent, target) if p.is_symlink()), None)
+    odd = next((p for p, ok in ((target.parent, Path.is_dir), (target, Path.is_file))
+                if p.exists() and not ok(p)), None)
     if args.write:
         if project.resolve() == KIT.parent.parent:
             parser.error("that is the kit itself, not a project: %s" % project)
         if link:
             parser.error("will not write through a symlink: %s" % link)
+        if odd:
+            parser.error("will not replace what is not a %s: %s"
+                         % ("folder" if odd == target.parent else "file", odd))
         target.parent.mkdir(exist_ok=True)
         target.write_text(text, encoding="utf-8", newline="\n")
         print("wrote %s" % target)
@@ -76,8 +81,14 @@ def main():
     if link:
         print("adopt_settings.py: %s is a symlink; --write will refuse it" % link,
               file=sys.stderr)
+    elif odd:
+        print("adopt_settings.py: %s is not a %s; --write will refuse it"
+              % (odd, "folder" if odd == target.parent else "file"), file=sys.stderr)
     print(text, end="")
     print("NOT CARRIED OVER")
+    if odd == target:
+        print("nothing read: their .claude/settings.json is not a file")
+        return
     if not target.is_file():
         print("nothing: the project has no .claude/settings.json")
         return

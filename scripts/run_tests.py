@@ -38,6 +38,7 @@ cannot wedge the runner.
 
 Self-check: scripts/test_run_tests.py (discovered by this runner's own glob).
 """
+import ast
 import concurrent.futures
 import glob
 import os
@@ -208,15 +209,37 @@ def discover():
 
 # Indented too, so a TestCase's test methods match.
 TEST_DEF_RE = re.compile(r"^\s*(?:async\s+)?def test\w*\s*\(", re.M)
-# A top-level `if __name__ == "__main__":` line, not the word in a comment or string.
+# A left-margin `if __name__ == "__main__":` line; used only where the source does not parse.
 MAIN_RE = re.compile(r"""^if\s+__name__\s*==\s*(["'])__main__\1\s*:""", re.M)
+
+
+def has_main_block(src):
+    """A module-level `if __name__ == "__main__":` statement, read as Python, so the
+    same text inside a string does not count. Unparsable source falls back to MAIN_RE
+    and, where that matches, runs, so its own error is what the run shows. Source too
+    deep to parse counts as having no guard."""
+    try:
+        body = ast.parse(src).body
+    except (SyntaxError, ValueError):
+        return bool(MAIN_RE.search(src))
+    except (RecursionError, MemoryError):
+        return False
+    for node in body:
+        test = node.test if isinstance(node, ast.If) else None
+        if (isinstance(test, ast.Compare) and isinstance(test.left, ast.Name)
+                and test.left.id == "__name__" and len(test.ops) == 1
+                and isinstance(test.ops[0], ast.Eq)
+                and isinstance(test.comparators[0], ast.Constant)
+                and test.comparators[0].value == "__main__"):
+            return True
+    return False
 
 
 def runs_none_as_script(path):
     """True if the file defines tests but has no `__main__` block to run them."""
     with open(path, encoding="utf-8", errors="replace") as fh:
         src = fh.read()
-    return bool(TEST_DEF_RE.search(src)) and not MAIN_RE.search(src)
+    return bool(TEST_DEF_RE.search(src)) and not has_main_block(src)
 
 
 def rel(path):

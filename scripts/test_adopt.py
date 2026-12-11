@@ -275,6 +275,84 @@ class Adopt(unittest.TestCase):
                 self.assertEqual(got.stderr.count(b"\n"), 1, got.stderr)
                 self.assertEqual(listing(kit), before, named)
 
+    def test_a_claude_entry_that_is_not_a_folder_is_refused_not_raised(self):
+        for make, kind in (("folder is a file", "folder"), ("settings is a folder", "file")):
+            with tempfile.TemporaryDirectory() as tmp:
+                proj = project(tmp)
+                if make == "folder is a file":
+                    (proj / ".claude").write_text("mine", encoding="utf-8")
+                    named = proj / ".claude"
+                else:
+                    (proj / ".claude" / "settings.json").mkdir(parents=True)
+                    named = proj / ".claude" / "settings.json"
+                before = listing(tmp)
+                dry = run([proj])
+                self.assertEqual(dry.returncode, 0, dry.stderr)
+                self.assertEqual(dry.stderr.count(b"\n"), 1, dry.stderr)
+                self.assertIn(str(named).encode(), dry.stderr)
+                self.assertIn(("%s is not a %s; --write will refuse it" % (named, kind)).encode(),
+                              dry.stderr)
+                if make == "settings is a folder":
+                    self.assertIn("is not a file", not_carried(dry.stdout))
+                got = run([proj, "--write"])
+                self.assertEqual(got.returncode, 2, (make, got.stderr))
+                self.assertEqual(got.stderr.count(b"\n"), 1, got.stderr)
+                self.assertIn(("will not replace what is not a %s: %s" % (kind, named)).encode(),
+                              got.stderr)
+                self.assertNotIn(b"Traceback", got.stderr)
+                self.assertEqual(listing(tmp), before, make)
+
+    def test_step_3_stops_on_each_refusal_the_script_prints(self):
+        section = " ".join(step(3).split())
+        self.assertIn("`.claude/settings.json`, or a `.claude` that is not a folder.", section)
+        self.assertIn("is a symlink, **STOP**", section)
+        self.assertIn("`is not a` file or folder, **STOP**", section)
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = project(tmp)
+            (proj / ".claude").write_text("mine", encoding="utf-8")
+            self.assertIn(b"is not a folder", run([proj]).stderr)
+
+    def test_step_1_checks_every_destination_path_against_gitignore(self):
+        named = set()
+        for command in re.findall(r"`git check-ignore -v ([^`]+)`", step(1)):
+            named.update(command.split())
+        destinations = {"HARNESS.md" if p == "README.md" else p for p in copy_list()}
+        self.assertEqual(destinations - named, set())
+        self.assertIn("Run `git check-ignore -v .codex/config.toml` in the project; if it "
+                      "prints anything, **STOP** as in step 1.", " ".join(step(2).split()))
+
+    def test_the_guide_says_what_to_do_in_a_cloud_session(self):
+        section = " ".join(GUIDE.split("\n## In a cloud session\n")[1].split("\n## ")[0].split())
+        self.assertIn("`SETUP.md` step 1", section)
+        self.assertIn("Install nothing", section)
+        self.assertIn("(`README.md`, What protects you, and what does not)", section)
+        self.assertIn("In step 2, its statements about the shell do not hold", section)
+        self.assertIn("the file tools' deny rules", section)
+        setup = (ROOT / "SETUP.md").read_text(encoding="utf-8")
+        self.assertIn("**A cloud session** is expected to lack both tools. Install nothing there.",
+                      setup)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("\n## What protects you, and what does not\n", readme)
+        self.assertIn("| A cloud session | Not contained inside the container |", readme)
+        self.assertLess(GUIDE.index("\n## In a cloud session\n"), GUIDE.index("\n## 1. "))
+
+    def test_step_7_says_how_the_probe_skill_is_started(self):
+        skill = (ROOT / ".claude" / "skills" / "safety-probe" / "SKILL.md").read_text(
+            encoding="utf-8")
+        self.assertIn("disable-model-invocation: true", skill)
+        self.assertIn("Run only when the operator invokes /safety-probe or asks for the probe "
+                      "by name", skill)
+        self.assertIn("ask them to type `/safety-probe`, or to ask for the probe by name",
+                      step(7))
+
+    def test_step_8_says_what_a_project_with_no_remote_has(self):
+        section = " ".join(step(8).split())
+        self.assertIn("If `git remote -v` prints nothing, there is no pull request and no "
+                      "main-branch rule", section)
+        self.assertIn("Where there is a remote, merging it is theirs, by pull request", section)
+        self.assertIn("The contract's \"a safety file changes only by pull request\" cannot be "
+                      "met here, and you say so", section)
+
 
 if __name__ == "__main__":
     unittest.main()
