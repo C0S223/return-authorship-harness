@@ -92,6 +92,9 @@ The checks on GitHub:
 
 - The repository is **Private**.
 - It is owned by **their own account**.
+- If it is a clone of the public template itself, they make their own private copy on
+  GitHub first (**Use this template**, then **Private**) and clone it. Then they open that
+  copy in Claude Code and you start again at step 1.
 - If the agent pushes with *their* login (the usual case when they cloned with their own
   account), tell them plainly: that login can merge its own pull request and, as an owner
   or admin, change the ruleset. A separate collaborator login for the agent, never an
@@ -170,7 +173,7 @@ and give them this walkthrough, with their repository's link, in your last messa
 6. Under **Branch protections**, tick **Require a pull request before merging**. Then
    tick **Require status checks to pass** and add the check named `gate`. On a fresh copy
    GitHub has never run `gate` and may not offer it: if it will not take the name, leave
-   that second box unticked for now. Item 9 below brings you back.
+   **Require status checks to pass** unticked for now. Item 9 below brings you back.
 7. Click **Create** at the bottom.
 8. If GitHub says the ruleset will not be enforced on this private repository, or that
    enforcement needs a paid plan, it is saved but not applied. Note it and go on.
@@ -186,8 +189,8 @@ a pull request. With one shared login this cannot work: GitHub does not let you 
 your own pull request.
 
 Then tell me "saved", what **Enforcement status** reads, whether a not-enforced notice
-appeared, whether `gate` is listed under **Require status checks to pass**, and whether
-the bypass list is empty.
+appeared, whether **Require a pull request before merging** is ticked, whether `gate` is
+listed under **Require status checks to pass**, and whether the bypass list is empty.
 
 **Read it back yourself; do not rely on their report.** This needs GitHub's `gh` tool,
 signed in. Without it, say that you could not read the ruleset back and that what follows
@@ -199,25 +202,27 @@ rests on their report. With it, run:
 The first should list the ruleset with `enforcement` `active`. The second lists the rules
 GitHub applies to the default branch: it should hold a `pull_request` rule and, once
 added, a `required_status_checks` rule naming `gate`. If the ruleset is listed but the
-second list is empty, GitHub is most likely not enforcing it: tell them plainly that
-nothing then stops a push to the main branch. If the second list holds no
-`required_status_checks` rule, tell them plainly that a red or unfinished `gate` does not
-yet stop a merge, and that item 9 closes this after their first pull request. The bypass
-list needs admin access to read, so that part is theirs to confirm.
+second list is empty, GitHub is most likely not enforcing it, or none of its rules is
+ticked: tell them plainly that nothing then stops a push to the main branch. If the second
+list holds no `required_status_checks` rule, tell them plainly that a red or unfinished
+`gate` does not yet stop a merge, and that item 9 closes this after their first pull
+request. The bypass list needs admin access to read, so that part is theirs to confirm.
 
-Explain what this does. If they reported **Enforcement status** **Active**, an empty
-bypass list and no not-enforced notice, and, where `gh` ran, the second list holds a
-`pull_request` rule: every change to the main branch arrives as a pull request and the
-tests run on it. Where `gh` ran, its answer wins over the report. If every answer above
-holds except that the bypass list is not empty, say instead that every change to the main
-branch arrives as a pull request except from a login the list covers, that the agent's
-login may be one, and that emptying the list closes this. In any other case, or if you
-cannot tell, say plainly that nothing on GitHub stops a push or merge to the main branch
-until GitHub enforces the ruleset. Either way, it does not decide who merges: any login
-that can write, the agent's included, can merge once `gate` is green (or at any time,
-while `gate` is not a required check that GitHub enforces), and the pull request can
-change the tests it is judged by. Merging is theirs by the contract, and nothing but the
-contract holds the agent to that.
+Explain what this does. If they reported **Enforcement status** **Active**, **Require a
+pull request before merging** ticked, an empty bypass list and no not-enforced notice,
+and, where `gh` ran, the second list holds a `pull_request` rule: every change to the main
+branch arrives as a pull request and the tests run on it. Where `gh` ran, its answer wins
+over the report, and if they disagree, say so. If every answer above holds except that the
+bypass list is not empty, say instead that every change to the main branch arrives as a
+pull request except from a login the list covers, that the agent's login may be one, and
+that emptying the list closes this. In any other case, or if you cannot tell, say plainly
+that nothing on GitHub stops a push or merge to the main branch until GitHub enforces the
+ruleset with its pull-request rule ticked; if the bypass list was also not empty, say that
+a login it covers will still skip the rule after that. In every case, it does not decide
+who merges: any login that can write, the agent's included, can merge once `gate` is
+green (or at any time, while `gate` is not a required check that GitHub enforces), and the
+pull request can change the tests it is judged by. Merging is theirs by the contract, and
+nothing but the contract holds the agent to that.
 
 ## 6. A board and a notes store (optional)
 
@@ -268,11 +273,13 @@ copy.
 
 On the quick path, offer step 5 first: a pull request needs their repository on GitHub,
 and only step 5's rule, once GitHub enforces it, makes GitHub require one. On the full
-path, if step 5 showed a status other than Active, a not-enforced notice or a second list
-with no `pull_request` rule, or you cannot tell, say that nothing on GitHub stops a push
-or merge to the main branch until GitHub enforces the ruleset; if it showed only a
-non-empty bypass list, say that any login it covers, possibly the agent's, skips the rule
-until they empty the list. On either path, if step 5 left `gate` out of **Require status
+path, if step 5 showed a status other than Active, a not-enforced notice, the pull-request
+rule unticked or a second list with no `pull_request` rule, or you cannot tell, say that
+nothing on GitHub stops a push or merge to the main branch until GitHub enforces the
+ruleset with its pull-request rule ticked; if the bypass list was also not empty, say that
+a login it covers will still skip the rule after that. If step 5 showed only a non-empty
+bypass list, say that any login it covers, possibly the agent's, skips the rule until
+they empty the list. On either path, if step 5 left `gate` out of **Require status
 checks to pass**, name its item 9 as still theirs to do.
 
 If the board from step 6 is connected, say that **set up my team** starts `TEAM.md`, a
