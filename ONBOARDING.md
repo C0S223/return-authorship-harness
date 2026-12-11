@@ -59,7 +59,8 @@ Ask: "Shall I say what the check on a pull request means?"
 ## 5. The check on a pull request
 
 Explain: every pull request shows one check, `gate`. It runs the tests
-(`python3 scripts/run_tests.py`). Green means they passed. Red means one failed: they click
+(`scripts/run_tests.py`, as in setup's step 3), then the hook tests again under the older
+bash a Mac ships. Green means they passed. Red means one failed: they click
 **Details** next to it to see which, and the agent says what that test checks. The agent
 never edits a test to turn it green.
 

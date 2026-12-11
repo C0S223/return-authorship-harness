@@ -46,9 +46,9 @@ Run `python3 --version`, then `python --version`, then `git --version`, then
   installer, or `brew install python@3.13` if they use Homebrew. Ubuntu 22.04 has 3.10:
   `sudo apt update && sudo apt install python3.11`, which is then named `python3.11`; run `python3.11
   --version` and use that name wherever a step says `python3`. Ubuntu 24.04 has 3.12.
-- **`jq`** runs the context-size reminder, and its tests are skipped without it. Missing:
-  `brew install jq` on a Mac, `sudo apt update && sudo apt install jq` on Linux or WSL2. It is optional; say
-  that the reminder stays silent without it.
+- **`jq`** runs the context-size reminder, and its tests are skipped without it. Missing: they
+  run `brew install jq` on a Mac, `sudo apt update && sudo apt install jq` on Linux or WSL2, in their own terminal (see
+  below). It is optional; say that the reminder stays silent without it.
 - **`bubblewrap` and `socat`** are what Claude Code's sandbox is built on, on Linux and
   WSL2. With this kit's settings Claude Code is asked to refuse to start without them. If
   you are running and `bwrap` or `socat` is missing, the sandbox is not containing your
@@ -62,14 +62,18 @@ Run `python3 --version`, then `python --version`, then `git --version`, then
   let step 4 show it.
 
 Anything else missing or too old: **STOP.** Name it and point them to its official install
-page. Installing is theirs by default. If they explicitly ask you to install it, that
-request is the yes for that one install: show the exact command first, and run only that.
+page. Installing is theirs by default. Where the sandbox runs, your shell cannot reach
+`brew`'s or `apt`'s servers or write outside this checkout, so give them the exact command
+to run in their own terminal. Where it does not run, if they explicitly ask you to install
+it, that request is the yes for that one install: show the exact command first, and run
+only that.
 Claude Code must then be restarted so it finds the new tool.
 
 **Before any restart.** A restart starts a new conversation that does not know where setup
 stopped. Before asking for one, give them the exact words to type afterwards, for example
-"Continue SETUP.md at step 1". When a person says that, read this file again and start at
-that step, running its checks again.
+"Continue SETUP.md at step 1, quick path" (or "full path", whichever they chose). When a
+person says that, read this file again and start at that step on that path, running its
+checks again.
 
 ## 2. A private copy that the person owns
 
@@ -102,7 +106,7 @@ On a fresh copy the first reports no such file and the second prints nothing: go
 file exists and its text mentions `.githooks/pre-push`, or the second command prints
 `.githooks`, **STOP.** With the file in place, every push from this clone is refused. With
 only the setting, pushes go through, and any file later created at `.githooks/pre-push`
-would run on each push. Removing either is theirs: the settings deny you that folder. Give
+would run on each push. Removing either is theirs: the settings deny you the hooks folder and `.git/config`. Give
 them the command that fits:
 
     rm "$(git rev-parse --git-common-dir)/hooks/pre-push"
@@ -133,10 +137,11 @@ answer no. That request is the test, and allowing it makes the network row read 
 If they do not want the request sent, offer `python3 scripts/safety_probe.py --no-network`
 instead: it skips the requests, and the network row reads SKIP.
 
-**STOP** and ask their yes to run it. Their yes, given to a question that names the probe,
-counts as asking for it by name, which the skill's description accepts as well as typing
-`/safety-probe`: with it, read `.claude/skills/safety-probe/SKILL.md` and follow it,
-running the command they agreed to (with `--no-network` if they chose it). Read the result
+**STOP** and ask them to type `/safety-probe`, or to ask for the probe by name in their
+own words (saying so if they want it without the network). The skill runs only on one of
+those, so a yes to your question is not enough. When they ask, read
+`.claude/skills/safety-probe/SKILL.md` and follow it, running the command they asked for
+(with `--no-network` if they chose it). Read the result
 with them, row by row. On an act row, PASS means the machine refused the act, FAIL means it went
 through or nothing was there to refuse it, and SKIP means it could not be told. A `config`
 row tries nothing: its PASS shows only what the settings file says. Never describe this
@@ -187,13 +192,15 @@ The first should list the ruleset with `enforcement` `active`. The second lists 
 GitHub applies to the default branch: it should hold a `pull_request` rule and, once
 added, a `required_status_checks` rule naming `gate`. If the ruleset is listed but the
 second list is empty, GitHub is most likely not enforcing it: tell them plainly that
-nothing then stops a push to the main branch. The bypass list needs admin access to read,
-so that part is theirs to confirm.
+nothing then stops a push to the main branch. If the second list holds no
+`required_status_checks` rule, tell them plainly that a red or unfinished `gate` does not
+yet stop a merge, and that item 9 closes this after their first pull request. The bypass
+list needs admin access to read, so that part is theirs to confirm.
 
 Explain what this does: every change to the main branch arrives as a pull request and the
 tests run on it. It does not decide who merges: any login that can write, the agent's
-included, can merge once `gate` is green, and the pull request can change the tests it is
-judged by. Merging is theirs by the contract, and nothing but the contract holds the agent
+included, can merge once `gate` is green (or at any time, while `gate` is not yet a
+required check), and the pull request can change the tests it is judged by. Merging is theirs by the contract, and nothing but the contract holds the agent
 to that.
 
 ## 6. A board and a notes store (optional)
@@ -244,7 +251,8 @@ agent cannot edit it even with their yes, so they change it themselves, by pull 
 copy.
 
 On the quick path, offer step 5 first: a pull request needs their repository on GitHub,
-and only step 5 makes GitHub require one.
+and only step 5 makes GitHub require one. On either path, if step 5 left `gate` out of
+**Require status checks to pass**, name its item 9 as still theirs to do.
 
 If the board from step 6 is connected, say that **set up my team** starts `TEAM.md`, a
 way to run a few sessions that hand work to each other through the board's seats. It is
