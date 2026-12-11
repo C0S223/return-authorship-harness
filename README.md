@@ -102,9 +102,10 @@ Not protected anywhere:
 
 ### Codex: asked for, not probed
 
-`.codex/config.toml` asks for Codex's own sandbox: writes inside the workspace, network
-off, approval on request. This kit has not probed it, and the probe script does not reach
-it.
+`.codex/config.toml` asks for Codex's own sandbox: writes inside the workspace, no network
+for commands run inside the sandbox, approval on request. Codex's web search, MCP servers
+and connectors are not covered by that network setting. This kit has not probed it, and
+the probe script does not reach it.
 
 ## What is inside
 
