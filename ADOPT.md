@@ -205,5 +205,6 @@ Tell them, in a few lines:
   the project does not have does not apply. `TEAM.md` assumes the kit's own tree: its
   start prompts point at `addons/board/SEATS.md`, which this did not copy. Copying the
   board add-on in is a further step, on their yes.
+- **Later versions of the kit.** To bring the copied files up to a newer kit commit, follow the kit's `UPDATE.md`.
 
 Then ask what confused them or broke, and point them to the kit's `README.md`, Feedback.

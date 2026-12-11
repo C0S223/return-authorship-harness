@@ -97,6 +97,8 @@ them the command that fits:
 
 Never create anything under `.githooks/` to make a push go through.
 
+**A later version of the kit.** To bring this copy up to a newer kit commit, follow `UPDATE.md`.
+
 ## 3. Run the tests
 
 Run `python3 scripts/run_tests.py`. The last line should report no failures. If a suite
