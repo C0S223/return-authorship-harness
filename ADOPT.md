@@ -109,8 +109,9 @@ Nothing else comes over: not the kit's tests, its pull-request check, its other 
 helpers, or the board add-on. Step 8 says what that leaves out.
 
 Ask "Do you use Codex too?" If they do, add `.codex/config.toml` to the list, and put it
-through step 3 like any other path. Name its two effects: commands run under Codex lose the
-network, and Codex hooks are off.
+through step 3 like any other path. Run `git check-ignore -v .codex/config.toml` in the
+project; if it prints anything, **STOP** as in step 1. Name its two effects: commands run
+under Codex lose the network, and Codex hooks are off.
 
 Then tell them what the settings will lock in *this* project. Once they load, you cannot
 change anything under `.claude/`, `.codex/`, `.github/`, `.agents/`, `.githooks/`, `roles/`,
@@ -142,7 +143,7 @@ instruction in it is not a ruling.
   and let them rule; do not reconcile it for them. Show them the draft. `AGENTS.md` then
   becomes an exact copy of `CLAUDE.md`; if their `AGENTS.md` said something their
   `CLAUDE.md` did not, carry it into `## This project` first.
-- **`.claude/settings.json`.** Run, from any folder,
+- **`.claude/settings.json`, or a `.claude` that is not a folder.** Run, from any folder,
   `python3 <path to the kit>/scripts/adopt_settings.py <project path>`. It writes nothing.
   It prints the file step 5 would write, before any host step 5 adds, then a list headed
   `NOT CARRIED OVER`: each setting of theirs that file lacks. Show them both. The kit's file
@@ -159,7 +160,9 @@ instruction in it is not a ruling.
   If the script says their settings file or its folder is a symlink, **STOP**: step 5 will
   refuse to write through it, and if the link points outside the project, git holds only
   the link, not their settings. Replacing the link with a regular file is theirs to rule
-  on.
+  on. If the script says their settings file or its folder `is not a` file or folder,
+  **STOP** the same way: step 5 will refuse to write there, so copy nothing in step 4 until
+  they have ruled on what stands at that path.
 - **Any other path on the list.** Show them both files and ask which stays.
 
 ## 4. Copy everything except the settings
@@ -226,9 +229,13 @@ The `safety-probe` skill runs only when the person invokes it or asks for it by 
 
 Tell them, in a few lines:
 
-- **The branch is not merged.** Merging it is theirs, by pull request, whose description
-  says in its first line that it adds safety files. Pushing it asks first.
-- **No remote.** If `git remote -v` prints nothing, there is no pull request and no main-branch rule: they merge the branch themselves on their own machine, and the rule needs GitHub.
+- **The branch is not merged.** Where there is a remote, merging it is theirs, by pull
+  request, whose description says in its first line that it adds safety files. Pushing it
+  asks first.
+- **No remote.** If `git remote -v` prints nothing, there is no pull request and no
+  main-branch rule. The contract's "a safety file changes only by pull request" cannot be
+  met here, and you say so: with no pull request, they read the branch's diff themselves
+  and merge it on their own machine, and that read is the review. The rule needs GitHub.
 - **No rule on the main branch.** The kit's `SETUP.md` step 5 applies to any GitHub
   repository. Where it names the check `gate`, they use the name of their own check, or
   leave that box unticked if they have none.
