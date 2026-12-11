@@ -93,10 +93,10 @@ The checks on GitHub:
 - The repository is **Private**.
 - It is owned by **their own account**.
 - If the agent pushes with *their* login (the usual case when they cloned with their own
-  account), tell them plainly: the ruleset in step 5 does not then decide who merges. That
-  login can merge its own pull request and, as an owner or admin, change the ruleset. A
-  separate collaborator login for the agent, never an owner or admin, is the stronger
-  setup.
+  account), tell them plainly: that login can merge its own pull request and, as an owner
+  or admin, change the ruleset. A separate collaborator login for the agent, never an
+  owner or admin, is the stronger setup: it cannot change the ruleset. With either login,
+  the ruleset does not decide who merges (step 5 says more).
 
 **A push hook left by an older copy.** Earlier versions of this kit had the person install
 a push hook that this version no longer ships. Run:
@@ -152,9 +152,9 @@ shows protection.
 
 ## 5. Protect the main branch on GitHub
 
-If step 2's GitHub checks waited for a repository, do them first. If they have no
-GitHub repository yet, say that this step waits for one and that nothing on GitHub stops a
-push to the main branch until it is done, then go on to step 6.
+If step 2's GitHub checks waited for a repository, do them first. If they have no GitHub
+repository yet, say that this step waits for one and that nothing on GitHub stops a push
+to the main branch until it is done and GitHub enforces its rule, then go on to step 6.
 
 Agents must not change repository settings, so the person makes these changes. **STOP**,
 and give them this walkthrough, with their repository's link, in your last message:
@@ -177,15 +177,16 @@ and give them this walkthrough, with their repository's link, in your last messa
 9. After your first pull request has run `gate`, open this ruleset again and make sure
    `gate` is listed under **Require status checks to pass**.
 
-Optional and stronger, only when the agent has its own login: put your own username in
-`.github/CODEOWNERS` and, inside the pull-request rule, tick **Require review from Code
-Owners**. Where GitHub enforces the ruleset, a change to the safety files then waits for
-your approval. `.github/CODEOWNERS` is itself a safety file: the person makes that change
-themselves, by a pull request. With one shared login this cannot work: GitHub does not let
-you approve your own pull request.
+Optional, and stronger where GitHub enforces the ruleset, only when the agent has its own
+login: put your own username in `.github/CODEOWNERS` and, inside the pull-request rule,
+tick **Require review from Code Owners**. Where GitHub enforces the ruleset, a change to
+the safety files then waits for your approval. `.github/CODEOWNERS` is itself a safety
+file: the person makes that change themselves, by a pull request. With one shared login
+this cannot work: GitHub does not let you approve your own pull request.
 
-Then tell me "saved", whether a not-enforced notice appeared, whether `gate` is listed
-under **Require status checks to pass**, and that the bypass list is empty.
+Then tell me "saved", that **Enforcement status** reads **Active**, whether a not-enforced
+notice appeared, whether `gate` is listed under **Require status checks to pass**, and that
+the bypass list is empty.
 
 **Read it back yourself; do not rely on their report.** This needs GitHub's `gh` tool,
 signed in. Without it, say that you could not read the ruleset back and that what follows
@@ -204,13 +205,14 @@ yet stop a merge, and that item 9 closes this after their first pull request. Th
 list needs admin access to read, so that part is theirs to confirm.
 
 Explain what this does. If they saw no not-enforced notice and, where `gh` ran, the
-second list is not empty: every change to the main branch arrives as a pull request and the
-tests run on it. Otherwise, or if you cannot tell, say plainly that nothing on GitHub stops
-a push or merge to the main branch until GitHub enforces the ruleset. Either way, it does
-not decide who merges: any login that can write, the agent's
-included, can merge once `gate` is green (or at any time, while `gate` is not yet a
-required check), and the pull request can change the tests it is judged by. Merging is theirs by the contract, and nothing but the contract holds the agent
-to that.
+second list holds a `pull_request` rule: every change to the main branch arrives as a pull
+request and the tests run on it. Where `gh` ran, its answer wins over the report.
+Otherwise, or if you cannot tell, say plainly that nothing on GitHub stops a push or merge
+to the main branch until GitHub enforces the ruleset. Either way, it does not decide who
+merges: any login that can write, the agent's included, can merge once `gate` is green (or
+at any time, while `gate` is not a required check that GitHub enforces), and the pull
+request can change the tests it is judged by. Merging is theirs by the contract, and
+nothing but the contract holds the agent to that.
 
 ## 6. A board and a notes store (optional)
 
@@ -261,10 +263,10 @@ copy.
 
 On the quick path, offer step 5 first: a pull request needs their repository on GitHub,
 and only step 5's rule, once GitHub enforces it, makes GitHub require one. On the full
-path, if step 5 showed a not-enforced notice or an empty second list, or you cannot tell,
-say that nothing on GitHub stops a push or merge to the main branch until GitHub enforces
-the ruleset. On either path, if step 5 left `gate` out of **Require status checks to
-pass**, name its item 9 as still theirs to do.
+path, if step 5 showed a not-enforced notice or a second list with no `pull_request` rule,
+or you cannot tell, say that nothing on GitHub stops a push or merge to the main branch
+until GitHub enforces the ruleset. On either path, if step 5 left `gate` out of **Require
+status checks to pass**, name its item 9 as still theirs to do.
 
 If the board from step 6 is connected, say that **set up my team** starts `TEAM.md`, a
 way to run a few sessions that hand work to each other through the board's seats. It is

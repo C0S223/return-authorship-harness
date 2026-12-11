@@ -33,6 +33,8 @@ because the configuration parses.
    sandboxed commands off the network: if a test fails for that reason, say so. Do not
    open the network to make it pass.
 6. For the GitHub ruleset on the main branch, follow `SETUP.md` step 5 with the person.
+   If `gh` cannot reach GitHub from the sandbox, treat it as not run: what follows rests on
+   their report.
 
 Finish with what was actually observed: the effective sandbox mode, approval policy and
 network setting, and the test result. Name anything not checked.
