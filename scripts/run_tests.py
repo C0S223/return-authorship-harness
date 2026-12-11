@@ -216,11 +216,14 @@ MAIN_RE = re.compile(r"""^if\s+__name__\s*==\s*(["'])__main__\1\s*:""", re.M)
 def has_main_block(src):
     """A module-level `if __name__ == "__main__":` statement, read as Python, so the
     same text inside a string does not count. Unparsable source falls back to MAIN_RE
-    and runs, so its own error is what the run shows."""
+    and, where that matches, runs, so its own error is what the run shows. Source too
+    deep to parse counts as having no guard."""
     try:
         body = ast.parse(src).body
-    except (SyntaxError, ValueError, RecursionError, MemoryError):
+    except (SyntaxError, ValueError):
         return bool(MAIN_RE.search(src))
+    except (RecursionError, MemoryError):
+        return False
     for node in body:
         test = node.test if isinstance(node, ast.If) else None
         if (isinstance(test, ast.Compare) and isinstance(test.left, ast.Name)

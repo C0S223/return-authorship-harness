@@ -567,6 +567,12 @@ def check_t1_tests_that_never_run_fail():
     assert code == 1, "a file past the parser's limits must FAIL, not exit 2\n%s" % out
     got = dict((name, status) for status, name in verdicts(out))
     assert got == {deep: "FAIL", sibling: "PASS"}, got
+    # Too deep to parse counts as no guard: a guard line inside a string must
+    # not let such a file run (python3 can run a chain ast.parse refuses).
+    src = ('def test_x():\n    assert False\n\nHOW = """\n'
+           'if __name__ == "__main__":\n"""\nX = ' + " + ".join(["1"] * 10000) + "\n")
+    assert run_tests.has_main_block(src) is False, \
+        "a too-deep file with a guard only inside a string counted as guarded"
     print("t1 ok: a test file with no __main__ block is FAIL, with what to add")
 
 
