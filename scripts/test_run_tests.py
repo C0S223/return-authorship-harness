@@ -494,6 +494,17 @@ def check_t1_tests_that_never_run_fail():
     with_main = "tests/test_unittest_main.py"
     single_main = "tests/test_single_quote_main.py"
     script = "tests/test_script.py"
+    latin1_no_main = "tests/test_latin1_no_main.py"
+    latin1_main = "tests/test_latin1_main.py"
+    # Raw bytes: Python runs these, but they do not parse once read as UTF-8,
+    # so they pin the unparsable-source fallback in both directions.
+    latin1 = b"# -*- coding: latin-1 -*-\ncaf\xe9 = 1\n\n"
+    raw = {
+        latin1_no_main: latin1 + b"def test_x():\n    assert False\n",
+        latin1_main: (latin1 + b"import unittest\n\nclass T(unittest.TestCase):\n"
+                      b"    def test_x(self):\n        pass\n\n"
+                      b"if __name__ == \"__main__\":\n    unittest.main()\n"),
+    }
     bodies = {
         pytest_style: "def test_mine():\n    assert False\n",
         no_main: ("import unittest\n\nclass T(unittest.TestCase):\n"
@@ -527,7 +538,10 @@ def check_t1_tests_that_never_run_fail():
         script: TRIVIAL,
     }
     with tempfile.TemporaryDirectory() as tmp:
-        runner = make_root(tmp, py_suites=list(bodies), bodies=bodies)
+        runner = make_root(tmp, py_suites=list(bodies) + list(raw), bodies=bodies)
+        for name, data in raw.items():
+            with open(os.path.join(tmp, *name.split("/")), "wb") as fh:
+                fh.write(data)
         code, out = run_runner(runner)
     assert code == 1, "a file whose tests never run must fail the run\n%s" % out
     got = dict((name, status) for status, name in verdicts(out))
@@ -536,8 +550,9 @@ def check_t1_tests_that_never_run_fail():
                    nested_main: "FAIL", ne_main: "FAIL", file_left: "FAIL",
                    attr_left: "FAIL", chained: "FAIL", name_right: "FAIL",
                    with_main: "PASS", single_main: "PASS",
-                   script: "PASS"}, got
-    assert out.count("defines tests but runs none as a script") == 12, out
+                   script: "PASS", latin1_no_main: "FAIL",
+                   latin1_main: "PASS"}, got
+    assert out.count("defines tests but runs none as a script") == 13, out
     assert 'if __name__ == "__main__": unittest.main()' in out, out
     print("t1 ok: a test file with no __main__ block is FAIL, with what to add")
 
