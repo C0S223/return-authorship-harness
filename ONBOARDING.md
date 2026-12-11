@@ -2,7 +2,9 @@
 
 **Reader: the agent.** Start this whenever the person says **onboard me**, at any time,
 even after they have taken or skipped the tour before. Nothing offers it unasked. If setup
-is not finished, say so and offer `SETUP.md` instead. If they say **skip**, stop.
+is not finished, say so and offer `SETUP.md` instead. A finished quick path (`SETUP.md`
+steps 1 to 4 and 7) counts as finished: go on, and say that step 5 is still open. If they
+say **skip**, stop.
 
 **How to run it.** One step per turn, one idea per message, in plain words. End each step
 with a plain question and wait for the reply. Put each step's text in your last message,
@@ -33,7 +35,7 @@ Ask: "Shall I show you how we make decisions together?"
 ## 3. Deciding (`graphs/grill.md`)
 
 Explain: when there are decisions to make, the agent asks **one question at a time**, each
-as a small pop-out with two to four choices. They rule; the agent carries out each ruling
+as a small pop-out: a box that shows the question with two to four choices to pick from. They rule; the agent carries out each ruling
 before the next question. The choice marked **(Recommended)** is the agent's own pick,
 listed first. It is a suggestion, never a go: nothing happens until they choose, and nothing
 is pushed unless the choice they picked says so. For a design question the agent may ask
