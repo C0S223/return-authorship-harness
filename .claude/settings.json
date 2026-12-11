@@ -31,7 +31,10 @@
       "Edit(**/AGENTS.override.md)",
       "Edit(/README.md)",
       "Edit(/.git/config)",
-      "Edit(/.git/hooks/**)"
+      "Edit(/.git/hooks/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.gnupg/**)"
     ],
     "ask": [
       "CronCreate",

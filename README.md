@@ -89,6 +89,12 @@ Not protected anywhere:
   are outside the sandbox. Only the permission prompt stands there.
 - **Everything else the shell can read.** Only three folders are closed to reading. Any
   other file on the machine can be read, and sent to the allowed hosts.
+- **Environment variables.** A sandboxed command inherits every environment variable the
+  agent was started with, tokens included, and can send them to the allowed hosts. Keep a
+  token out by not exporting it in the shell or profile that starts the agent: run `env`
+  there first and unset what an agent should not see. Claude Code can also strip the
+  credentials it recognizes from the commands it starts
+  (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1`); this kit does not set it and has not probed it.
 - **The agent's web tools.** They are not the shell and are not held to that host list.
 - **Uncommitted work.** If a shell command destroys work you have not committed, nothing
   here brings it back. Claude Code's rewind restores only edits made with its file tools.
