@@ -23,8 +23,9 @@ kit to a repository that already holds their work, follow `ADOPT.md` instead.
 
 Before step 1, ask which they want, as one question: "Do you want the quick setup (check
 your tools, run the tests and see what this machine enforces) or the full one, which also
-adds a rule on your main branch on GitHub (so every change arrives as a pull request with
-the tests run), made with your own clicks, and an optional task board?"
+adds a rule on your main branch on GitHub (where GitHub enforces it, every change then
+arrives as a pull request with the tests run), made with your own clicks, and an optional
+task board?"
 
 - **Quick:** steps 1 to 4, then step 7. They end with the tools checked, the tests run and
   a probe result showing what this machine enforces.
@@ -32,7 +33,7 @@ the tests run), made with your own clicks, and an optional task board?"
   clicks) and the optional board (step 6).
 
 On the quick path, say in step 7 that the main branch is not protected: until step 5 is
-done, nothing on GitHub stops a push to it. Tell them they can say **"Continue SETUP.md at
+done and GitHub enforces its rule, nothing on GitHub stops a push to it. Tell them they can say **"Continue SETUP.md at
 step 5"** at any time, and when they do, read this file again and start there.
 
 ## 1. Check the tools
@@ -63,7 +64,8 @@ Run `python3 --version`, then `python --version`, then `git --version`, then
 
 Anything else missing or too old: **STOP.** Name it and point them to its official install
 page. Installing is theirs by default. Where the sandbox runs, your shell cannot reach
-`brew`'s or `apt`'s servers or write outside this checkout, so give them the exact command
+`brew`'s or `apt`'s servers or write outside this checkout (one git folder two levels up
+excepted), so give them the exact command
 to run in their own terminal. Where it does not run, if they explicitly ask you to install
 it, that request is the yes for that one install: show the exact command first, and run
 only that.
@@ -150,7 +152,9 @@ shows protection.
 
 ## 5. Protect the main branch on GitHub
 
-If step 2's GitHub checks waited for a repository, do them first.
+If step 2's GitHub checks waited for a repository, do them first. If they have no
+GitHub repository yet, say that this step waits for one and that nothing on GitHub stops a
+push to the main branch until it is done, then go on to step 6.
 
 Agents must not change repository settings, so the person makes these changes. **STOP**,
 and give them this walkthrough, with their repository's link, in your last message:
@@ -175,11 +179,13 @@ and give them this walkthrough, with their repository's link, in your last messa
 
 Optional and stronger, only when the agent has its own login: put your own username in
 `.github/CODEOWNERS` and, inside the pull-request rule, tick **Require review from Code
-Owners**. A change to the safety files then waits for your approval. With one shared login
-this cannot work: GitHub does not let you approve your own pull request.
+Owners**. Where GitHub enforces the ruleset, a change to the safety files then waits for
+your approval. `.github/CODEOWNERS` is itself a safety file: the person makes that change
+themselves, by a pull request. With one shared login this cannot work: GitHub does not let
+you approve your own pull request.
 
-Then tell me "saved", whether a not-enforced notice appeared, and that the bypass list is
-empty.
+Then tell me "saved", whether a not-enforced notice appeared, whether `gate` is listed
+under **Require status checks to pass**, and that the bypass list is empty.
 
 **Read it back yourself; do not rely on their report.** This needs GitHub's `gh` tool,
 signed in. Without it, say that you could not read the ruleset back and that what follows
@@ -197,8 +203,11 @@ nothing then stops a push to the main branch. If the second list holds no
 yet stop a merge, and that item 9 closes this after their first pull request. The bypass
 list needs admin access to read, so that part is theirs to confirm.
 
-Explain what this does: every change to the main branch arrives as a pull request and the
-tests run on it. It does not decide who merges: any login that can write, the agent's
+Explain what this does. If they saw no not-enforced notice and, where `gh` ran, the
+second list is not empty: every change to the main branch arrives as a pull request and the
+tests run on it. Otherwise, or if you cannot tell, say plainly that nothing on GitHub stops
+a push or merge to the main branch until GitHub enforces the ruleset. Either way, it does
+not decide who merges: any login that can write, the agent's
 included, can merge once `gate` is green (or at any time, while `gate` is not yet a
 required check), and the pull request can change the tests it is judged by. Merging is theirs by the contract, and nothing but the contract holds the agent
 to that.
@@ -225,14 +234,14 @@ the OB1 repository and say that its setup instructions are there. Help with any 
 Wait for them to say they are done or to skip it.
 
 If they want the board, first check its tools: run `supabase --version`, `psql
---version`, `openssl version` and `claude --version` (step 5 uses the `claude` command,
+--version`, `openssl version` and `claude --version` (the board's Install step 5 uses the `claude` command,
 which the desktop app alone may not provide). If one is missing, say which, and stop until
 they have it; installing one asks first, as `CLAUDE.md` says. On a Mac, `brew install
 supabase/tap/supabase` and `brew install libpq` give the first two; Homebrew does not put
 `libpq`'s `psql` on the PATH, so they also run `brew link --force libpq`. `psql` can be skipped if they will paste the SQL
 into Supabase's SQL Editor. Then follow `addons/board/README.md`, Install,
 one numbered step at a time. Ask before each step that writes to Supabase, as `CLAUDE.md`
-says. Creating the Supabase project, `supabase login`, and steps 2 to 5 are theirs to do in
+says. Creating the Supabase project, `supabase login`, and Install steps 2 to 5 are theirs to do in
 their own terminal: **STOP** for each. Step 4 deploys to Supabase, which this kit's sandbox
 does not let your shell reach. Steps 2, 3 and 5 use the database connection string or the
 board key, and both are secrets. Never put either in a file in this repository or
@@ -251,8 +260,11 @@ agent cannot edit it even with their yes, so they change it themselves, by pull 
 copy.
 
 On the quick path, offer step 5 first: a pull request needs their repository on GitHub,
-and only step 5 makes GitHub require one. On either path, if step 5 left `gate` out of
-**Require status checks to pass**, name its item 9 as still theirs to do.
+and only step 5's rule, once GitHub enforces it, makes GitHub require one. On the full
+path, if step 5 showed a not-enforced notice or an empty second list, or you cannot tell,
+say that nothing on GitHub stops a push or merge to the main branch until GitHub enforces
+the ruleset. On either path, if step 5 left `gate` out of **Require status checks to
+pass**, name its item 9 as still theirs to do.
 
 If the board from step 6 is connected, say that **set up my team** starts `TEAM.md`, a
 way to run a few sessions that hand work to each other through the board's seats. It is

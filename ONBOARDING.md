@@ -15,8 +15,9 @@ rules; where it seems to disagree with `CLAUDE.md` or `README.md`, those win, an
 ## 1. What this is for
 
 Say, in two sentences: this repository keeps them in charge of an AI coding agent, with a
-short written contract (`CLAUDE.md`) and a settings file that turns on the protections
-Claude Code and Codex already have. They decide; the agent proposes, builds and reports
+short written contract (`CLAUDE.md`) and two settings files (`.claude/settings.json` for
+Claude Code, `.codex/config.toml` for Codex) that ask each to turn on protections it
+already has. They decide; the agent proposes, builds and reports
 honestly.
 
 Ask: "Shall I show you what protects your files, and what does not?"
@@ -25,8 +26,8 @@ Ask: "Shall I show you what protects your files, and what does not?"
 
 Explain, from `README.md`'s safety section and their own probe result if they ran one: the
 protection is the platform's sandbox and permission rules, plus the rule on their main
-branch on GitHub, if they added it (`SETUP.md` step 5); if not, say that nothing on GitHub
-stops a push to it. The contract is text: the agent is told to follow it, and nothing makes
+branch on GitHub, if they added it and GitHub enforces it (`SETUP.md` step 5); if not, or
+if you cannot tell, say that nothing on GitHub may be stopping a push to it. The contract is text: the agent is told to follow it, and nothing makes
 it. Name plainly what is not protected on their machine. Never call a machine protected on
 the strength of the settings file alone.
 
@@ -61,8 +62,10 @@ Ask: "Shall I say what the check on a pull request means?"
 Explain: every pull request shows one check, `gate`. It runs the tests
 (`scripts/run_tests.py`, as in setup's step 3), then the hook tests again under the older
 bash a Mac ships. Green means they passed. Red means one failed: they click
-**Details** next to it to see which, and the agent says what that test checks. The agent
-never edits a test to turn it green.
+**Details** next to it to see which, and the agent says what that test checks. Red stops
+a merge only once `gate` is a required check in the rule from `SETUP.md` step 5 and GitHub
+enforces that rule; until then a red `gate` does not stop a merge. The agent never edits a test to turn it
+green.
 
 Say plainly which tests those are. On a fresh copy they are the kit's own: they check the
 kit's files, not the person's code, so a green `gate` says nothing yet about what they
