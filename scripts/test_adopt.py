@@ -7,6 +7,7 @@ or a setting of theirs carried over unseen cannot make the guide wrong silently.
     python scripts/test_adopt.py
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -259,6 +260,30 @@ class Adopt(unittest.TestCase):
                 self.assertIn(str(link).encode(), got.stderr)
                 self.assertEqual(listing(outside), before, linked)
 
+    def test_a_hard_linked_settings_file_is_refused_and_the_other_path_kept(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            outside = Path(tmp) / "outside.json"
+            outside.write_text(json.dumps(THEIRS), encoding="utf-8")
+            proj = project(tmp)
+            (proj / ".claude").mkdir()
+            target = proj / ".claude" / "settings.json"
+            try:
+                os.link(outside, target)
+            except OSError as err:
+                self.skipTest("no hard links here: %s" % err)
+            before = listing(tmp)
+            dry = run([proj])
+            self.assertEqual(dry.returncode, 0, dry.stderr)
+            self.assertEqual(dry.stderr.count(b"\n"), 1, dry.stderr)
+            self.assertIn(("%s is a hard link; --write will refuse it" % target).encode(),
+                          dry.stderr)
+            got = run([proj, "--write"])
+            self.assertEqual(got.returncode, 2, got.stderr)
+            self.assertEqual(got.stderr.count(b"\n"), 1, got.stderr)
+            self.assertIn(("will not write through a hard link: %s" % target).encode(),
+                          got.stderr)
+            self.assertEqual(listing(tmp), before)
+
     def test_the_kit_itself_as_the_project_is_refused_and_left_byte_identical(self):
         with tempfile.TemporaryDirectory() as tmp:
             kit = Path(tmp) / "kit"
@@ -307,6 +332,7 @@ class Adopt(unittest.TestCase):
         self.assertIn("`.claude/settings.json`, or a `.claude` that is not a folder.", section)
         self.assertIn("is a symlink, **STOP**", section)
         self.assertIn("`is not a` file or folder, **STOP**", section)
+        self.assertIn("is a hard link, **STOP**", section)
         with tempfile.TemporaryDirectory() as tmp:
             proj = project(tmp)
             (proj / ".claude").write_text("mine", encoding="utf-8")

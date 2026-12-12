@@ -181,9 +181,12 @@ instruction in it is not a ruling.
   If the script says their settings file or its folder is a symlink, **STOP**: step 5 will
   refuse to write through it, so copy nothing in step 4 until they have ruled. If the link
   points outside the project, git holds only the link, not their settings. Replacing the
-  link with a regular file is theirs to rule on. If the script says their settings file or
-  its folder `is not a` file or folder, **STOP** the same way: step 5 will refuse to write
-  there, so copy nothing in step 4 until they have ruled on what stands at that path.
+  link with a regular file is theirs to rule on. If the link stays, stop the adoption here:
+  step 4 would write through it, and step 5 cannot finish. If the script says their
+  settings file or its folder `is not a` file or folder, **STOP** the same way: step 5 will
+  refuse to write there, so copy nothing in step 4 until they have ruled on what stands at
+  that path. If the script says their settings file is a hard link, **STOP** the same way:
+  writing it would also change the other path linked to it, so step 5 refuses.
 - **Any other path on the list.** Show them both files and ask which stays.
 
 ## 4. Copy everything except the settings
