@@ -68,7 +68,7 @@ they are in the project, that request covers the project.
 - If the project has `.claude/settings.local.json`, show it to them: it can override the
   settings this adds. **STOP** until they say whether it stays.
 - Run this in the project:
-  `git check-ignore -v CLAUDE.md AGENTS.md HARNESS.md .claude/settings.json .claude/hooks/auto-compact/check.sh`.
+  `git check-ignore -v CLAUDE.md AGENTS.md HARNESS.md HARNESS-LICENSE .claude/settings.json .claude/hooks/auto-compact/check.sh`.
   It exits 1 and prints nothing when no path is ignored: that is the pass, not an error.
   If it prints anything, **STOP**: those files would not be committed, and switching back
   would not remove them. They decide whether to change their `.gitignore` first.
@@ -100,6 +100,10 @@ docs/auto-compact-runbook.md
 docs/conventions/handoff-read-side.md
 handoffs/auto/.gitkeep
 ```
+
+Add to the list the kit's `LICENSE`, which goes in as `HARNESS-LICENSE`, never as
+`LICENSE`: it is the notice the copied kit files carry, not a licence for their project,
+and a `LICENSE` of theirs is never touched.
 
 Say in plain words what each group is: the contract under its two names; the kit's README,
 kept as the page that says what protects them; the settings that ask for the sandbox and the
@@ -206,6 +210,8 @@ the list, apart from `.claude/settings.json`, with these changes:
   once. Change that one name to `HARNESS.md`, and add this sentence to the end of the
   section: "Where another kit file names `README.md`, it means `HARNESS.md`." Then make
   `AGENTS.md` an exact copy of `CLAUDE.md`.
+- The kit's `LICENSE` is written to the project as `HARNESS-LICENSE`. Never write to their
+  `LICENSE`, whether or not they have one.
 - Add `.claude/hooks/auto-compact/state.json` to the project's `.gitignore`. Create the
   file if there is none.
 

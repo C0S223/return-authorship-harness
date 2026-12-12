@@ -115,6 +115,18 @@ class Adopt(unittest.TestCase):
         self.assertIn("Change that one name to `HARNESS.md`", step(4))
         self.assertIn("it means `HARNESS.md`.", step(4))
 
+    def test_the_license_goes_in_under_its_own_name_never_over_theirs(self):
+        self.assertTrue((ROOT / "LICENSE").is_file())
+        # Off the copy-list block on purpose: UPDATE.md reads that block as kit
+        # paths kept under the same name, which would set their LICENSE against ours.
+        self.assertNotIn("LICENSE", copy_list())
+        self.assertNotIn("HARNESS-LICENSE", copy_list())
+        self.assertIn("Add to the list the kit's `LICENSE`, which goes in as `HARNESS-LICENSE`, "
+                      "never as `LICENSE`", " ".join(step(2).split()))
+        self.assertIn("The kit's `LICENSE` is written to the project as `HARNESS-LICENSE`. Never "
+                      "write to their `LICENSE`, whether or not they have one.",
+                      " ".join(step(4).split()))
+
     def test_the_contract_section_the_guide_names_holds_the_readme(self):
         name = re.search(r'the section "([^"]+)" names `README.md`', step(4)).group(1)
         contract = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
@@ -343,6 +355,7 @@ class Adopt(unittest.TestCase):
         for command in re.findall(r"`git check-ignore -v ([^`]+)`", step(1)):
             named.update(command.split())
         destinations = {"HARNESS.md" if p == "README.md" else p for p in copy_list()}
+        destinations.add("HARNESS-LICENSE")
         self.assertEqual(destinations - named, set())
         self.assertIn("Run `git check-ignore -v .codex/config.toml` in the project; if it "
                       "prints anything, **STOP** as in step 1.", " ".join(step(2).split()))

@@ -22,7 +22,8 @@ as that kind.
 - **An adopted project** has `HARNESS.md` and no `SETUP.md`. `ADOPT.md` copied in only the
   paths on its copy list (step 2 there), with the kit's `README.md` written as
   `HARNESS.md`, and `.codex/config.toml` if they use Codex. The kit's paths are the paths
-  on that list. Where this guide cites `README.md` as a protected path or for what protects
+  on that list. The kit's `LICENSE`, written there as `HARNESS-LICENSE`, is not on it, and
+  this guide leaves it and their own `LICENSE` alone. Where this guide cites `README.md` as a protected path or for what protects
   them, read `HARNESS.md`. Where a command or a copy list names `README.md`, it means the
   kit's file, and you keep it as written. The sentence `ADOPT.md` step 4 adds to their
   `CLAUDE.md` ("Where another kit file names `README.md`, it means `HARNESS.md`") is about
