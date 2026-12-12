@@ -2,7 +2,9 @@
 
 **Reader: the agent.** Start this whenever the person says **onboard me**, at any time,
 even after they have taken or skipped the tour before. Nothing offers it unasked. If setup
-is not finished, say so and offer `SETUP.md` instead. If they say **skip**, stop.
+is not finished, say so and offer `SETUP.md` instead. `SETUP.md` steps 1 to 4 and 7 done,
+by either path, counts as finished: go on, and if step 5 is not done, say that it is still
+open. If they say **skip**, stop.
 
 **How to run it.** One step per turn, one idea per message, in plain words. End each step
 with a plain question and wait for the reply. Put each step's text in your last message,
@@ -13,8 +15,9 @@ rules; where it seems to disagree with `CLAUDE.md` or `README.md`, those win, an
 ## 1. What this is for
 
 Say, in two sentences: this repository keeps them in charge of an AI coding agent, with a
-short written contract (`CLAUDE.md`) and a settings file that turns on the protections
-Claude Code and Codex already have. They decide; the agent proposes, builds and reports
+short written contract (`CLAUDE.md`) and two settings files (`.claude/settings.json` for
+Claude Code, `.codex/config.toml` for Codex) that ask each to turn on protections it
+already has. They decide; the agent proposes, builds and reports
 honestly.
 
 Ask: "Shall I show you what protects your files, and what does not?"
@@ -23,19 +26,24 @@ Ask: "Shall I show you what protects your files, and what does not?"
 
 Explain, from `README.md`'s safety section and their own probe result if they ran one: the
 protection is the platform's sandbox and permission rules, plus the rule on their main
-branch on GitHub, if they added it (`SETUP.md` step 5); if not, say that nothing on GitHub
-stops a push to it. The contract is text: the agent is told to follow it, and nothing makes
-it. Name plainly what is not protected on their machine. Never call a machine protected on
-the strength of the settings file alone.
+branch on GitHub, if they added it and `SETUP.md` step 5 found **Enforcement status**
+Active, the pull-request rule ticked, an empty bypass list and no not-enforced notice
+(and, where `gh` ran, a `pull_request` rule on the branch). If only the bypass list was
+not empty, say that a login it covers, possibly the agent's, skips the rule until they
+empty it. In any other case, or if you cannot tell, say that a push to it may not be
+stopped by anything on GitHub. The contract is text: the agent is told to follow it, and
+nothing makes it. Name plainly what is not protected on their machine. Never call a
+machine protected on the strength of the settings file alone.
 
 Ask: "Shall I show you how we make decisions together?"
 
 ## 3. Deciding (`graphs/grill.md`)
 
 Explain: when there are decisions to make, the agent asks **one question at a time**, each
-as a small pop-out with two to four choices. They rule; the agent carries out each ruling
-before the next question. The choice marked **(Recommended)** is the agent's own pick,
-listed first. It is a suggestion, never a go: nothing happens until they choose, and nothing
+as a small pop-out: a box that shows the question with two to four choices to pick from.
+They rule; the agent carries out each ruling before the next question. The choice marked
+**(Recommended)** is the agent's own pick, listed first. It is a suggestion, never a go:
+nothing happens until they choose, and nothing
 is pushed unless the choice they picked says so. For a design question the agent may ask
 for their own words first, with no choices offered.
 
@@ -56,9 +64,12 @@ Ask: "Shall I say what the check on a pull request means?"
 ## 5. The check on a pull request
 
 Explain: every pull request shows one check, `gate`. It runs the tests
-(`python3 scripts/run_tests.py`). Green means they passed. Red means one failed: they click
-**Details** next to it to see which, and the agent says what that test checks. The agent
-never edits a test to turn it green.
+(`scripts/run_tests.py`, as in setup's step 3), then the hook tests again with bash set to
+behave like the older bash a Mac ships. Green means they passed. Red means one failed:
+they click **Details** next to it to see which, and the agent says what that test checks.
+Red stops a merge only once `gate` is a required check in the rule from `SETUP.md` step 5
+and GitHub enforces that rule, and even then not for a login on its bypass list; until
+then a red `gate` does not stop a merge. The agent never edits a test to turn it green.
 
 Say plainly which tests those are. On a fresh copy they are the kit's own: they check the
 kit's files, not the person's code, so a green `gate` says nothing yet about what they
