@@ -78,6 +78,20 @@ next session must not re-derive, go back and update the handoff.
 
 ## Verifying the machinery itself
 
+Both scripts below are in the kit's own tree. A project that took the kit in through
+`ADOPT.md` does not have them. To test the project's own copy of the hooks, run the suite
+from the project's root with `AC_DIR="$PWD/.claude/hooks/auto-compact" bash <kit>/tests/test_auto_compact.sh`,
+where `<kit>` is the kit's folder. `AC_DIR` must be absolute, as `$PWD/...` makes it: the
+suite reads a relative one from the kit's folder and tests the kit's hooks instead. The
+suite writes only to a temporary folder. Two of its checks, that the runbook path and the
+handoff folder the nudge names exist, still look in the kit, not the project; check those
+two from the project's root with `test -f docs/auto-compact-runbook.md && test -d handoffs/auto && echo ok`.
+The mutation battery writes into the kit's folder (`tmp/`), a write outside the project, so
+it needs the yes first. Point it at the project's hooks with
+`AC_SRC="$PWD/.claude/hooks/auto-compact"`, run from the project's root. `AC_SRC` must be
+absolute too: the battery moves into the kit's folder before it reads the path, so a
+relative one tests the kit's hooks and passes whatever the project holds.
+
 `bash tests/test_auto_compact.sh` — runs both hooks against fixtures.
 It must exit 0, and it prints its own check count — this file deliberately
 asserts no number.

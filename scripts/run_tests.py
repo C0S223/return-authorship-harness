@@ -24,8 +24,11 @@ package's parent prepended to PYTHONPATH, so `import <package>.x` resolves
 from the package's top.
 
 A discovered file that defines `test*` functions or methods but has no
-`__main__` block is FAIL without being run: started as a script it would exit 0
-having run none of them (a pytest-style file, or unittest without unittest.main()).
+`__main__` block that calls anything is FAIL without being run: started as a
+script it would exit 0 having run none of them (a pytest-style file, unittest
+without unittest.main(), or a block that only says `pass`). A file too deep for
+the runner's parser counts as having no block, even where it has one; where that
+limit sits depends on the Python version.
 
 Output: one line per suite (PASS/FAIL/SKIP name seconds) as each completes,
 summary line.
@@ -214,14 +217,17 @@ MAIN_RE = re.compile(r"""^if\s+__name__\s*==\s*(["'])__main__\1\s*:""", re.M)
 
 
 def has_main_block(src):
-    """A module-level `if __name__ == "__main__":` statement, read as Python, so the
-    same text inside a string does not count. Unparsable source falls back to MAIN_RE
-    and, where that matches, runs, so its own error is what the run shows. Source too
-    deep to parse counts as having no guard."""
+    """A module-level `if __name__ == "__main__":` statement whose block calls
+    something, read as Python, so the same text inside a string does not count and
+    a block that only says `pass` runs nothing. Bytes are parsed as Python reads a
+    file, coding line and byte-order mark included. Source that does not parse falls
+    back to MAIN_RE and, where that matches, runs, so its own error is what the run
+    shows. Source too deep to parse counts as having no guard."""
     try:
         body = ast.parse(src).body
     except (SyntaxError, ValueError):
-        return bool(MAIN_RE.search(src))
+        text = src.decode("utf-8-sig", errors="replace") if isinstance(src, bytes) else src
+        return bool(MAIN_RE.search(text))
     except (RecursionError, MemoryError):
         return False
     for node in body:
@@ -230,16 +236,20 @@ def has_main_block(src):
                 and test.left.id == "__name__" and len(test.ops) == 1
                 and isinstance(test.ops[0], ast.Eq)
                 and isinstance(test.comparators[0], ast.Constant)
-                and test.comparators[0].value == "__main__"):
+                and test.comparators[0].value == "__main__"
+                and any(isinstance(n, ast.Call) for stmt in node.body
+                        for n in ast.walk(stmt))):
             return True
     return False
 
 
 def runs_none_as_script(path):
-    """True if the file defines tests but has no `__main__` block to run them."""
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        src = fh.read()
-    return bool(TEST_DEF_RE.search(src)) and not has_main_block(src)
+    """True if the file defines tests but has no `__main__` block that calls
+    anything (see has_main_block, which also covers a file too deep to parse)."""
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    text = raw.decode("utf-8-sig", errors="replace")
+    return bool(TEST_DEF_RE.search(text)) and not has_main_block(raw)
 
 
 def rel(path):
@@ -359,9 +369,11 @@ def main():
             results.append(("SKIP", r, 0.0, b""))
             continue
         if runs_none_as_script(path):
-            record("FAIL", r, 0.0, b"[runner] defines tests but runs none as a script: put them "
-                   b"in a unittest.TestCase class and end the file with "
-                   b"`if __name__ == \"__main__\": unittest.main()`\n")
+            record("FAIL", r, 0.0, b"[runner] defines tests but runs none as a script: the runner "
+                   b"found no top-level `if __name__ == \"__main__\":` block, written in that "
+                   b"order, that calls anything (a file too deep for its parser counts as "
+                   b"having none). Put the tests in a unittest.TestCase class and end the "
+                   b"file with `if __name__ == \"__main__\": unittest.main()`\n")
             continue
         job = (r, [sys.executable, os.path.basename(path)] + ARGS.get(r, []),
                os.path.dirname(path))

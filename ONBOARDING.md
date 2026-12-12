@@ -30,10 +30,15 @@ branch on GitHub, if they added it and `SETUP.md` step 5 found **Enforcement sta
 Active, the pull-request rule ticked, an empty bypass list and no not-enforced notice
 (and, where `gh` ran, a `pull_request` rule on the branch). If only the bypass list was
 not empty, say that a login it covers, possibly the agent's, skips the rule until they
-empty it. In any other case, or if you cannot tell, say that a push to it may not be
-stopped by anything on GitHub. The contract is text: the agent is told to follow it, and
-nothing makes it. Name plainly what is not protected on their machine. Never call a
-machine protected on the strength of the settings file alone.
+empty it. If it found **Enforcement status** Active and no not-enforced notice, but the
+pull-request rule unticked and `gate` required, say that GitHub does not require a pull
+request until that box is ticked, and that a red `gate` still stops a merge, except for a
+login the bypass list covers. In any other case, or if you cannot tell, say that a push to
+it may not be stopped by anything on GitHub; if the bypass list was also not empty, add
+that a login it covers will still skip the rule once it is enforced. The contract is
+text: the agent is told to follow it, and nothing makes it. Name plainly what is not
+protected on their machine. Never call a machine protected on the strength of the settings
+file alone.
 
 Ask: "Shall I show you how we make decisions together?"
 
@@ -64,8 +69,8 @@ Ask: "Shall I say what the check on a pull request means?"
 ## 5. The check on a pull request
 
 Explain: every pull request shows one check, `gate`. It runs the tests
-(`scripts/run_tests.py`, as in setup's step 3), then the hook tests again with bash set to
-behave like the older bash a Mac ships. Green means they passed. Red means one failed:
+(`scripts/run_tests.py`, as in setup's step 3), then the hook tests again under bash 3.2
+rules, the older bash a Mac ships. Green means they passed. Red means one failed:
 they click **Details** next to it to see which, and the agent says what that test checks.
 Red stops a merge only once `gate` is a required check in the rule from `SETUP.md` step 5
 and GitHub enforces that rule, and even then not for a login on its bypass list; until
@@ -77,8 +82,8 @@ build. `scripts/run_tests.py` also runs any Python test they add as `tests/**/te
 `scripts/test_*.py`. It starts each file as a script, so a test file counts only if it runs
 its own tests when started that way: put the tests in a `unittest.TestCase` class and end
 the file with `if __name__ == "__main__": unittest.main()`. A file that defines tests
-but has no line starting `if __name__ == "__main__":` at the left margin is reported FAIL,
-with a line saying what to add. Either kind of quote mark works; a mention of `__main__`
+but has no line starting `if __name__ == "__main__":` at the left margin, or whose block
+under it calls nothing, is reported FAIL, with a line saying what to add. Either kind of quote mark works; a mention of `__main__`
 in a comment does not count. Tests in another language run only once a step for them is
 added to `.github/workflows/ci.yml`, which is a safety file: they make that change
 themselves, by a pull request they merge.

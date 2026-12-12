@@ -66,6 +66,8 @@ def main():
     link = next((p for p in (target.parent, target) if p.is_symlink()), None)
     odd = next((p for p, ok in ((target.parent, Path.is_dir), (target, Path.is_file))
                 if p.exists() and not ok(p)), None)
+    # A hard link: writing the file would change the other path linked to it too.
+    hard = target if not link and target.is_file() and target.stat().st_nlink > 1 else None
     if args.write:
         if project.resolve() == KIT.parent.parent:
             parser.error("that is the kit itself, not a project: %s" % project)
@@ -74,6 +76,8 @@ def main():
         if odd:
             parser.error("will not replace what is not a %s: %s"
                          % ("folder" if odd == target.parent else "file", odd))
+        if hard:
+            parser.error("will not write through a hard link: %s" % hard)
         target.parent.mkdir(exist_ok=True)
         target.write_text(text, encoding="utf-8", newline="\n")
         print("wrote %s" % target)
@@ -84,6 +88,9 @@ def main():
     elif odd:
         print("adopt_settings.py: %s is not a %s; --write will refuse it"
               % (odd, "folder" if odd == target.parent else "file"), file=sys.stderr)
+    elif hard:
+        print("adopt_settings.py: %s is a hard link; --write will refuse it" % hard,
+              file=sys.stderr)
     print(text, end="")
     print("NOT CARRIED OVER")
     if odd == target:

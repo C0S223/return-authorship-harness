@@ -496,10 +496,25 @@ def check_t1_tests_that_never_run_fail():
     script = "tests/test_script.py"
     latin1_no_main = "tests/test_latin1_no_main.py"
     latin1_main = "tests/test_latin1_main.py"
+    latin1_string = "tests/test_latin1_string_main.py"
+    bom_string = "tests/test_bom_string_main.py"
+    bom_main = "tests/test_bom_main.py"
+    empty_main = "tests/test_empty_main.py"
+    bad_no_main = "tests/test_bad_no_main.py"
+    bad_main = "tests/test_bad_main.py"
     # Raw bytes: Python runs these, but they do not parse once read as UTF-8,
     # so they pin the unparsable-source fallback in both directions.
     latin1 = b"# -*- coding: latin-1 -*-\ncaf\xe9 = 1\n\n"
+    # A guard line only inside a string, in a file with a coding line or a
+    # byte-order mark: read as Python reads the file, it is not a guard.
+    in_string = (b'def test_x():\n    assert False\n\nHOW = """\n'
+                 b'if __name__ == "__main__":\n"""\n')
     raw = {
+        latin1_string: latin1 + in_string,
+        bom_string: b"\xef\xbb\xbf" + in_string,
+        bom_main: (b"\xef\xbb\xbfimport unittest\n\nclass T(unittest.TestCase):\n"
+                   b"    def test_x(self):\n        pass\n\n"
+                   b"if __name__ == \"__main__\":\n    unittest.main()\n"),
         latin1_no_main: latin1 + b"def test_x():\n    assert False\n",
         latin1_main: (latin1 + b"import unittest\n\nclass T(unittest.TestCase):\n"
                       b"    def test_x(self):\n        pass\n\n"
@@ -536,6 +551,14 @@ def check_t1_tests_that_never_run_fail():
                       "    def test_x(self):\n        pass\n\n"
                       "if __name__=='__main__' :\n    unittest.main()\n"),
         script: TRIVIAL,
+        # A block that calls nothing runs no test.
+        empty_main: ("def test_x():\n    assert False\n\n"
+                     "if __name__ == \"__main__\":\n    pass\n"),
+        # Source no Python parses: without a guard line it gets the message;
+        # with one it runs, and its own SyntaxError is what the run shows.
+        bad_no_main: "def test_x(:\n    assert False\n",
+        bad_main: ("def test_x(:\n    assert False\n\n"
+                   "if __name__ == \"__main__\":\n    test_x()\n"),
     }
     with tempfile.TemporaryDirectory() as tmp:
         runner = make_root(tmp, py_suites=list(bodies) + list(raw), bodies=bodies)
@@ -551,8 +574,12 @@ def check_t1_tests_that_never_run_fail():
                    attr_left: "FAIL", chained: "FAIL", name_right: "FAIL",
                    with_main: "PASS", single_main: "PASS",
                    script: "PASS", latin1_no_main: "FAIL",
-                   latin1_main: "PASS"}, got
-    assert out.count("defines tests but runs none as a script") == 13, out
+                   latin1_main: "PASS", latin1_string: "FAIL", bom_string: "FAIL",
+                   bom_main: "PASS", empty_main: "FAIL", bad_no_main: "FAIL",
+                   bad_main: "FAIL"}, got
+    # One message per runs-none FAIL: every FAIL above but bad_main, which ran.
+    assert out.count("defines tests but runs none as a script") == 17, out
+    assert "--- output: %s ---" % bad_main in out and "SyntaxError" in out, out
     assert 'if __name__ == "__main__": unittest.main()' in out, out
     # Past the parser's limits ast.parse raises RecursionError, not SyntaxError;
     # the file must still get a FAIL verdict and its sibling its own, not exit 2.
@@ -573,6 +600,12 @@ def check_t1_tests_that_never_run_fail():
            'if __name__ == "__main__":\n"""\nX = ' + " + ".join(["1"] * 10000) + "\n")
     assert run_tests.has_main_block(src) is False, \
         "a too-deep file with a guard only inside a string counted as guarded"
+    # Deep unary nesting takes the other route: ast.parse raises MemoryError
+    # (Python 3.11 to 3.13), which must also count as no guard, not escape.
+    src = ('def test_x():\n    assert False\n\nif __name__ == "__main__":\n'
+           "    test_x()\nX = " + "-" * 100000 + "1\n")
+    assert run_tests.has_main_block(src) is False, \
+        "a file too deep in unary minus signs did not count as having no guard"
     print("t1 ok: a test file with no __main__ block is FAIL, with what to add")
 
 
