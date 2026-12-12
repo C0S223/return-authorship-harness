@@ -78,6 +78,9 @@ next session must not re-derive, go back and update the handoff.
 
 ## Verifying the machinery itself
 
+Both scripts below are in the kit's own tree. A project that took the kit in through
+`ADOPT.md` does not have them: run them in the kit's folder.
+
 `bash tests/test_auto_compact.sh` — runs both hooks against fixtures.
 It must exit 0, and it prints its own check count — this file deliberately
 asserts no number.
