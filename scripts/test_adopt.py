@@ -365,7 +365,8 @@ class Adopt(unittest.TestCase):
         self.assertIn("`SETUP.md` step 1", section)
         self.assertIn("Install nothing", section)
         self.assertIn("(`README.md`, What protects you, and what does not)", section)
-        self.assertIn("In step 2, its statements about the shell do not hold", section)
+        self.assertIn("In step 2, its statements about the shell do not hold there: the hosts it "
+                      "reaches, writing only inside the project,", section)
         self.assertIn("the file tools' deny rules", section)
         setup = (ROOT / "SETUP.md").read_text(encoding="utf-8")
         self.assertIn("**A cloud session** is expected to lack both tools. Install nothing there.",
