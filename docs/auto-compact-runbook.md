@@ -79,7 +79,11 @@ next session must not re-derive, go back and update the handoff.
 ## Verifying the machinery itself
 
 Both scripts below are in the kit's own tree. A project that took the kit in through
-`ADOPT.md` does not have them: run them in the kit's folder.
+`ADOPT.md` does not have them. To test the project's own copy of the hooks, run the suite
+from the project with `AC_DIR="$PWD/.claude/hooks/auto-compact" bash <kit>/tests/test_auto_compact.sh`,
+where `<kit>` is the kit's folder; the suite writes only to a temporary folder. The
+mutation battery writes into the kit's folder (`tmp/`), a write outside the project, so it
+needs the yes first; point it at the project's hooks with `AC_SRC`.
 
 `bash tests/test_auto_compact.sh` — runs both hooks against fixtures.
 It must exit 0, and it prints its own check count — this file deliberately

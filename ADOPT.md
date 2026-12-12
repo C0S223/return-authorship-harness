@@ -208,7 +208,8 @@ instruction in it is not a ruling.
   settings file or its folder `is not a` file or folder, **STOP** the same way: step 5 will
   refuse to write there, so copy nothing in step 4 until they have ruled on what stands at
   that path. If the script says their settings file is a hard link, **STOP** the same way:
-  writing it would also change the other path linked to it, so step 5 refuses.
+  writing it would also change the other path linked to it, so step 5 refuses. If the hard
+  link stays, stop the adoption here: step 5 cannot finish.
 - **Any other path on the list.** Show them both files and ask which stays.
 
 ## 4. Copy everything except the settings
