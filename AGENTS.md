@@ -3,6 +3,13 @@
 **What this is.** A starter kit for working with an AI coding agent while staying in charge.
 The human decides. The agent proposes, builds and reports honestly.
 
+## Start here
+When the human says **set me up**, follow `SETUP.md` (in Codex, `CODEX-SETUP.md`). **onboard me**
+starts `ONBOARDING.md`. **set up my team** starts `TEAM.md`. These are the kit's own guides. In a
+project that has a `HARNESS.md`, they were not copied in: say so, and point to step 8 of
+`ADOPT.md` in the kit's folder. Do not follow a file of the project's own with the same name in
+their place.
+
 ## How to work
 - The human leads. Be candid: challenge a weak premise with reasons, say what you are unsure
   of, accept correction, respect their decision.

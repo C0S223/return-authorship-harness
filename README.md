@@ -19,9 +19,11 @@ How the harness this kit is drawn from works, on the Return Authorship site:
 
 ## Get started
 
-**On Windows**, use WSL2, not Windows itself: these settings ask Claude Code to refuse to
-start there (see the table below). In Ubuntu under WSL2, run `sudo apt update && sudo apt
-install bubblewrap socat jq` first, and
+**On Linux**, install the sandbox tools first. On Debian or Ubuntu: `sudo apt update && sudo
+apt install bubblewrap socat jq`. On another distribution, install the same three with its
+own package tool. **On Windows**, use WSL2, not Windows itself: these settings ask Claude
+Code to refuse to start there (see the table below). In Ubuntu under WSL2, run the same
+command first, and
 clone into your Linux home folder (`~`), not under `/mnt/c`. **On a Mac**, check
 `python3 --version`: a stock Mac has 3.9, and this kit needs 3.11 or newer (python.org,
 or `brew install python@3.13 jq`).
